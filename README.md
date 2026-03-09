@@ -1,1 +1,13 @@
 # COMP2113-text-game
+
+## Team Members
+- Li Zhuofei(Felix-Li-0306): 3036481468
+- Member 2
+- Member 3
+- Member 4
+- Member 5
+
+## Game Description
+This project is a text-based mini-game developed in C/C++.  
+The game runs in the terminal and allows the player to interact through keyboard input.  
+The main objective of the game is: [write one or two sentences about the goal of your game].
