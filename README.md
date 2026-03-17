@@ -2,7 +2,7 @@
 
 ## Team Members
 - Li Zhuofei(Felix-Li-0306): 3036481468
-- Member 2
+- Gu Xiangyi(2529602）：3036481248
 - Member 3
 - Member 4
 - Member 5
