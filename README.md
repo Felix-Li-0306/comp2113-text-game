@@ -5,7 +5,7 @@
 - Gu Xiangyi(2529602): 3036481248
 - Wang Yujin(Eugenia-wyj): 3036481999
 - Chen Yilin(lisasa10): 3036482929
-- Member 5
+- Zhao Yiwei(Meditator Wayne): 3036483090
 
 ## Game Description
 This project is a text-based mini-game developed in C/C++.  
