@@ -1,5 +1,5 @@
 CXX = g++
-CXXFLAGS = -std=c++17 -Wall -Wextra -pedantic
+CXXFLAGS = -pedantic-errors -std=c++11 -Wall -Wextra
 TARGET = shelter_seconds
 SRC = main.cpp game.cpp
 OBJ = $(SRC:.cpp=.o)

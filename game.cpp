@@ -1,6 +1,7 @@
 #include "game.h"
 
 #include <iostream>
+#include <limits>
 
 using namespace std;
 
@@ -46,5 +47,55 @@ void cleanupGame(GameState& state) {
 void runGame() {
     // Li Zhuofei:
     // build the main menu and overall control flow
-    cout << "runGame() is not implemented yet.\n";
+
+    bool running = true; // main loop control variable
+    // Main menu loop
+    while (running) {
+        // ==== Main Menu ====
+        cout << "\n========== Shelter Seconds ==========\n";
+        cout << "1. New Game\n";
+        cout << "2. Quit\n";
+        cout << "Select an option: ";
+
+        int choice;
+        if (!(cin >> choice)) {
+            cin.clear(); // clear error state
+            cin.ignore(numeric_limits<streamsize>::max(), '\n'); // discard invalid input
+            continue;
+        }
+
+        if (choice == 1) {
+            // Initialize a new game state
+            GameState state{};
+            state.team = nullptr; // or NULL ?
+            state.teamSize = 0; // 0 characters at the start
+            state.gameOver = false; // game is not over at the start
+
+            // Initialize a new game
+            initNewGame(state);
+            cout << "\nA new game has started.\n";
+
+            // Main game loop
+            // Each iteration represents one day in the game
+            while (!state.gameOver) {
+                printDailyStatus(state); // show the current day, inventory, and character status
+                runOneDay(state); // progress the game by one day
+                state.gameOver = checkGameOver(state); // check if the game should end after the day's events
+            }
+
+            cout << "\nGame Over. Returning to main menu...\n";
+
+            // Clean up dynamic memory to avoid leaks
+            cleanupGame(state);
+        }
+        else if (choice == 2) {
+            // Quit the game
+            running = false;
+        }
+        else {
+            cout << "Invalid choice. Please enter 1 or 2.\n";
+        }
+    }
+    // Exit message
+    cout << "Thanks for playing!\n";
 }
