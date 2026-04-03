@@ -28,8 +28,8 @@ void initNewGame(GameState& state) {
     state.inventory.water = 10;
     state.inventory.medicine = 2;
     state.inventory.tools = 1;
-    //现在的资源配置为临时设定
-    //在写探索阶段（Timed Scavenging）时，改为初始0资源；并通过探索事件添加背包资源
+    //The current resource allocation is temporarily set
+    //TODO:During the Timed Scavenging phase, change to initial 0 resources; and add backpack resources through exploration events.
     
 
     // Initialize Team：
@@ -37,12 +37,12 @@ void initNewGame(GameState& state) {
     try {
         state.team = new Character[state.teamSize]; //teamSize:Dynamic memory allocation
     } catch (const std::bad_alloc& e) {
-        cerr << "Memory allocation failed: " << e.what() << endl;
+        cerr << "Memory allocation failed: " << e.what() << endl; // Handle memory allocation failure after memory allocation
         state.gameOver = true;
         return;
     }
-    //现在写teamSize=3为临时设定
-    //TODO: 在写探索阶段（Timed Scavenging）时，改为初始只有玩家；并通过探索事件添加其他成员
+    //Currently writing teamSize=3 as a temporary setting;
+    //TODO: During the exploration phase (Timed Scavenging), change it to start with only the player; and add other members through exploration event
     
     // Character1: You
     state.team[0].name = "You";
