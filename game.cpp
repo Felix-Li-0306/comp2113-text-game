@@ -13,7 +13,6 @@ using namespace std;
 // - run one in-game day
 // - check whether the game should stop
 
-
 void initNewGame(GameState& state) {
     // Gu Xiangyi:
     // initialize GameState, inventory, team, and gameOver
@@ -65,7 +64,6 @@ void initNewGame(GameState& state) {
     state.team[2].thirst = 50;
     state.team[2].health = 80;
 }
-
 
 void printDailyStatus(const GameState& state) {
     // Wang Yujin:
