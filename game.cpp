@@ -27,10 +27,10 @@ void initNewGame(GameState& state) {
     state.inventory.water = 10;
     state.inventory.medicine = 2;
     state.inventory.tools = 1;
-    //The current resource allocation is temporarily set
-    //TODO:During the Timed Scavenging phase, change to initial 0 resources; and add backpack resources through exploration events.
-    
+    // The current resource allocation is temporarily set
 
+    // During the Timed Scavenging phase, change to initial 0 resources; and add backpack resources through exploration events.
+    
     // Initialize Team：
     state.teamSize = 3;
     try {
@@ -40,8 +40,8 @@ void initNewGame(GameState& state) {
         state.gameOver = true;
         return;
     }
-    //Currently writing teamSize=3 as a temporary setting;
-    //TODO: During the exploration phase (Timed Scavenging), change it to start with only the player; and add other members through exploration event
+    // Currently writing teamSize=3 as a temporary setting;
+    // During the exploration phase (Timed Scavenging), change it to start with only the player; and add other members through exploration event
     
     // Character1: You
     state.team[0].name = "You";
