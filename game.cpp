@@ -13,11 +13,59 @@ using namespace std;
 // - run one in-game day
 // - check whether the game should stop
 
+
 void initNewGame(GameState& state) {
     // Gu Xiangyi:
     // initialize GameState, inventory, team, and gameOver
-    (void)state;
+
+    // Initialize Game State：
+    state.day = 1;
+    state.gameOver = false;
+    
+
+    // Initialize Inventory：
+    state.inventory.food = 10;
+    state.inventory.water = 10;
+    state.inventory.medicine = 2;
+    state.inventory.tools = 1;
+    //现在的资源配置为临时设定
+    //在写探索阶段（Timed Scavenging）时，改为初始0资源；并通过探索事件添加背包资源
+    
+
+    // Initialize Team：
+    state.teamSize = 3;
+    try {
+        state.team = new Character[state.teamSize]; //teamSize:Dynamic memory allocation
+    } catch (const std::bad_alloc& e) {
+        cerr << "Memory allocation failed: " << e.what() << endl;
+        state.gameOver = true;
+        return;
+    }
+    //现在写teamSize=3为临时设定
+    //TODO: 在写探索阶段（Timed Scavenging）时，改为初始只有玩家；并通过探索事件添加其他成员
+    
+    // Character1: You
+    state.team[0].name = "You";
+    state.team[0].alive = true;
+    state.team[0].hunger = 30;
+    state.team[0].thirst = 30;
+    state.team[0].health = 100;
+    
+    // Character2: Spouse
+    state.team[1].name = "Spouse";
+    state.team[1].alive = true;
+    state.team[1].hunger = 40;
+    state.team[1].thirst = 40;
+    state.team[1].health = 90;
+    
+    // Character3: Child
+    state.team[2].name = "Child";
+    state.team[2].alive = true;
+    state.team[2].hunger = 50;
+    state.team[2].thirst = 50;
+    state.team[2].health = 80;
 }
+
 
 void printDailyStatus(const GameState& state) {
     // Wang Yujin:
