@@ -20,7 +20,7 @@ void initNewGame(GameState& state) {
     // Initialize Game State：
     state.day = 1;
     state.gameOver = false;
-    
+    int state.targetday;
 
     // Initialize Inventory：
     state.inventory.food = 10;
@@ -79,7 +79,28 @@ void runOneDay(GameState& state) {
 
 bool checkGameOver(const GameState& state) {
     // Zhao Yiwei:
-    // return whether the game should stop
+    // a threshold validation which is intended to check whether the game is over or not
+    // The first approach is realized by implementing several checks on characters' related variables
+    // such as 'alive','hunger','thirst' and 'health'
+    if (state.inventory.food < 0 || state.inventory.water < 0) 
+        return true;
+    //Above are two simple conditions set to end the game    
+    //Below verify the status of all the team members
+    bool peoplealive = false
+    for (int i = 0;i<teamSize;++i) {
+        if (state.team[i].alive) {
+            peoplealive = true;
+            break;
+        }
+    }
+    if (! peoplealive) 
+        return true;
+    // Another approach involved to check the game status is to have a temporary test target day
+    // In the first version, the target day is set to be 3 days for simplicity
+    // But the plan is to set it as a variable called 'targetday' in the future work
+    // It may vary with the difficulty of the game or player's own settings
+    if (state.day > 3)
+        return true;
     (void)state;
     return false;
 }
