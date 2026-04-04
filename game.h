@@ -20,6 +20,7 @@ struct Inventory {
 
 struct GameState {
     int day;
+    int targetday;
     Inventory inventory;
     Character* team;
     int teamSize;
