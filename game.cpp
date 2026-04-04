@@ -20,7 +20,7 @@ void initNewGame(GameState& state) {
     // Initialize Game State：
     state.day = 1;
     state.gameOver = false;
-    int state.targetday;
+    state.targetday = 3;
 
     // Initialize Inventory：
     state.inventory.food = 10;
@@ -185,7 +185,7 @@ bool checkGameOver(const GameState& state) {
     // In the first version, the target day is set to be 3 days for simplicity
     // But the plan is to set it as a variable called 'targetday' in the future work
     // It may vary with the difficulty of the game or player's own settings
-    if (state.day > 3)
+    if (state.day > state.targetday)
         return true;
     (void)state;
     return false;
