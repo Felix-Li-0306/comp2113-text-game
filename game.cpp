@@ -74,7 +74,93 @@ void printDailyStatus(const GameState& state) {
 void runOneDay(GameState& state) {
     // Chen Yilin:
     // implement one-day progression with minimal stage-1 logic
-    (void)state;
+
+    // 1. Count alive characters
+    int aliveCount = 0;
+    for (int i = 0; i < state.teamSize; ++i) {
+        if (state.team[i].alive) {
+            aliveCount++;
+        }
+    }
+
+    // If no one is alive, end the game
+    if (aliveCount == 0) {
+        state.gameOver = true;
+        return;
+    }
+
+    // 2. Consume food and water (each alive character consumes 1 food and 1 water per day)
+    int foodNeeded = aliveCount;
+    int waterNeeded = aliveCount;
+
+    // Food consumption
+    if (state.inventory.food >= foodNeeded) {
+        state.inventory.food -= foodNeeded;
+    } else {
+        int shortage = foodNeeded - state.inventory.food;
+        state.inventory.food = 0;
+        // Each missing food unit deals 5 damage to each alive character
+        for (int i = 0; i < state.teamSize; ++i) {
+            if (state.team[i].alive) {
+                state.team[i].health -= shortage * 5;
+                if (state.team[i].health <= 0) {
+                    state.team[i].alive = false;
+                    state.team[i].health = 0;
+                }
+            }
+        }
+        cout << "Food shortage! Everyone suffers from hunger damage.\n";
+    }
+
+    // Water consumption
+    if (state.inventory.water >= waterNeeded) {
+        state.inventory.water -= waterNeeded;
+    } else {
+        int shortage = waterNeeded - state.inventory.water;
+        state.inventory.water = 0;
+        for (int i = 0; i < state.teamSize; ++i) {
+            if (state.team[i].alive) {
+                state.team[i].health -= shortage * 5;
+                if (state.team[i].health <= 0) {
+                    state.team[i].alive = false;
+                    state.team[i].health = 0;
+                }
+            }
+        }
+        cout << "Water shortage! Everyone suffers from dehydration damage.\n";
+    }
+
+    // 3. Update hunger and thirst for each alive character
+    for (int i = 0; i < state.teamSize; ++i) {
+        if (!state.team[i].alive) continue;
+
+        state.team[i].hunger += 10;
+        state.team[i].thirst += 10;
+
+        if (state.team[i].hunger > 100) {
+            state.team[i].health -= 20;
+            state.team[i].hunger = 100;
+            cout << state.team[i].name << " is severely injured by hunger!\n";
+        }
+        if (state.team[i].thirst > 100) {
+            state.team[i].health -= 20;
+            state.team[i].thirst = 100;
+            cout << state.team[i].name << " is severely injured by thirst!\n";
+        }
+
+        if (state.team[i].health <= 0) {
+            state.team[i].alive = false;
+            state.team[i].health = 0;
+            cout << state.team[i].name << " did not survive the day...\n";
+        }
+    }
+
+    // 4. Advance the day counter
+    state.day++;
+
+    // 5. Print a simple separator for readability
+    cout << "\nDay " << state.day << " begins.\n";
+    cout << "----------------------------------------\n";
 }
 
 bool checkGameOver(const GameState& state) {
