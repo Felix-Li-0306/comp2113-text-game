@@ -73,7 +73,10 @@ void printDailyStatus(const GameState& state) {
 
 void runOneDay(GameState& state) {
     // Chen Yilin:
-    // implement one-day progression with minimal stage-1 logic
+    // Implement one-day progression with minimal stage-1 logic.
+    // Each day: consume food/water per alive character, update hunger/thirst,
+    // apply damage if resources are insufficient or thresholds exceeded,
+    // then advance the day counter.
 
     // 1. Count alive characters
     int aliveCount = 0;
@@ -83,13 +86,13 @@ void runOneDay(GameState& state) {
         }
     }
 
-    // If no one is alive, end the game
+    // If no one is alive, end the game immediately
     if (aliveCount == 0) {
         state.gameOver = true;
         return;
     }
 
-    // 2. Consume food and water (each alive character consumes 1 food and 1 water per day)
+    // 2. Consume food and water (each alive character needs 1 food and 1 water per day)
     int foodNeeded = aliveCount;
     int waterNeeded = aliveCount;
 
@@ -99,7 +102,7 @@ void runOneDay(GameState& state) {
     } else {
         int shortage = foodNeeded - state.inventory.food;
         state.inventory.food = 0;
-        // Each missing food unit deals 5 damage to each alive character
+        // Each missing food unit deals 5 damage to every alive character
         for (int i = 0; i < state.teamSize; ++i) {
             if (state.team[i].alive) {
                 state.team[i].health -= shortage * 5;
@@ -158,7 +161,7 @@ void runOneDay(GameState& state) {
     // 4. Advance the day counter
     state.day++;
 
-    // 5. Print a simple separator for readability
+    // 5. Print a simple separator for readability (optional)
     cout << "\nDay " << state.day << " begins.\n";
     cout << "----------------------------------------\n";
 }
