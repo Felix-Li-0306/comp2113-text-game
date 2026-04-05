@@ -67,8 +67,47 @@ void initNewGame(GameState& state) {
 
 void printDailyStatus(const GameState& state) {
     // Wang Yujin:
-    // print day, inventory, and character status clearly
-    (void)state;
+    // This function prints the current game status for the player.
+    // It only displays information and DOES NOT modify the GameState.
+    // The parameter is passed as const reference to avoid copying
+    // and to ensure the function cannot accidentally change the data.
+
+    cout << "\n========================================\n";
+    cout << "Day " << state.day << " Status\n";   // show current in-game day
+    cout << "========================================\n";
+
+    // ----- Inventory Section -----
+    // Display the current amount of resources in the shelter.
+    cout << "Resources:\n";
+    cout << "Food: " << state.inventory.food << "\n";
+    cout << "Water: " << state.inventory.water << "\n";
+    cout << "Medicine: " << state.inventory.medicine << "\n";
+    cout << "Tools: " << state.inventory.tools << "\n";
+
+    cout << "\nTeam Status:\n";
+
+    // ----- Character Status Section -----
+    // Iterate through the team array and print the status of each character.
+    // teamSize tells us how many characters currently exist in the team.
+    for (int i = 0; i < state.teamSize; ++i) {
+
+        // Use a reference for readability
+        const Character& c = state.team[i];
+
+        cout << "----------------------------------------\n";
+        cout << "Name: " << c.name << "\n";
+
+        // Show whether the character is alive
+        cout << "Status: " << (c.alive ? "Alive" : "Dead") << "\n";
+
+        // Print survival indicators
+        cout << "Health: " << c.health << "\n";
+        cout << "Hunger: " << c.hunger << "\n";
+        cout << "Thirst: " << c.thirst << "\n";
+    }
+
+    // Footer line for better readability in terminal output
+    cout << "========================================\n";
 }
 
 void runOneDay(GameState& state) {
