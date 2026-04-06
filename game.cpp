@@ -214,8 +214,8 @@ bool checkGameOver(const GameState& state) {
         return true;
     //Above are two simple conditions set to end the game    
     //Below verify the status of all the team members
-    bool peoplealive = false
-    for (int i = 0;i<teamSize;++i) {
+    bool peoplealive = false;
+    for (int i = 0;i<state.teamSize;++i) {
         if (state.team[i].alive) {
             peoplealive = true;
             break;
@@ -236,7 +236,9 @@ bool checkGameOver(const GameState& state) {
 void cleanupGame(GameState& state) {
     // shared cleanup:
     // release dynamic memory before leaving a game session
-    (void)state;
+    delete[] state.team;
+    state.team = nullptr;
+    state.teamSize = 0;
 }
 
 void runGame() {
