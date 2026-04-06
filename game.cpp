@@ -1,4 +1,7 @@
 #include "game.h"
+#include "config.h"
+#include "event.h"
+#include "exploration.h"
 
 #include <iostream>
 #include <limits>
@@ -13,21 +16,33 @@ using namespace std;
 // - run one in-game day
 // - check whether the game should stop
 
+void reduceStatus(int& value, int amount) {
+    if (value > amount) {
+        value -= amount;
+    } else {
+        value = 0;
+    }
+}
+
 void initNewGame(GameState& state) {
     // Gu Xiangyi:
     // initialize GameState, inventory, team, and gameOver
 
+    const DifficultyConfig config = getDifficultyConfig(state.difficulty);
+
     // Initialize Game State：
     state.day = 1;
     state.gameOver = false;
-    state.targetday = 3;
+    state.targetday = config.dayTarget;
+    state.eventPressure = config.eventPressure;
+    state.exploreCooldown = 0;
 
     // Initialize Inventory：
-    state.inventory.food = 10;
-    state.inventory.water = 10;
-    state.inventory.medicine = 2;
-    state.inventory.tools = 1;
-    // The current resource allocation is temporarily set
+    state.inventory.food = config.startFood;
+    state.inventory.water = config.startWater;
+    state.inventory.medicine = config.startMedicine;
+    state.inventory.tools = config.startTools;
+    // The current resource allocation is tied to the selected difficulty
 
     // During the Timed Scavenging phase, change to initial 0 resources; and add backpack resources through exploration events.
     
@@ -138,6 +153,11 @@ void runOneDay(GameState& state) {
     // Food consumption
     if (state.inventory.food >= foodNeeded) {
         state.inventory.food -= foodNeeded;
+        for (int i = 0; i < state.teamSize; ++i) {
+            if (state.team[i].alive) {
+                reduceStatus(state.team[i].hunger, 20);
+            }
+        }
     } else {
         int shortage = foodNeeded - state.inventory.food;
         state.inventory.food = 0;
@@ -157,6 +177,11 @@ void runOneDay(GameState& state) {
     // Water consumption
     if (state.inventory.water >= waterNeeded) {
         state.inventory.water -= waterNeeded;
+        for (int i = 0; i < state.teamSize; ++i) {
+            if (state.team[i].alive) {
+                reduceStatus(state.team[i].thirst, 20);
+            }
+        }
     } else {
         int shortage = waterNeeded - state.inventory.water;
         state.inventory.water = 0;
@@ -173,20 +198,21 @@ void runOneDay(GameState& state) {
     }
 
     // 3. Update hunger and thirst for each alive character
+    const int statusThreshold = 150;
     for (int i = 0; i < state.teamSize; ++i) {
         if (!state.team[i].alive) continue;
 
         state.team[i].hunger += 10;
         state.team[i].thirst += 10;
 
-        if (state.team[i].hunger > 100) {
+        if (state.team[i].hunger > statusThreshold) {
             state.team[i].health -= 20;
-            state.team[i].hunger = 100;
+            state.team[i].hunger = statusThreshold;
             cout << state.team[i].name << " is severely injured by hunger!\n";
         }
-        if (state.team[i].thirst > 100) {
+        if (state.team[i].thirst > statusThreshold) {
             state.team[i].health -= 20;
-            state.team[i].thirst = 100;
+            state.team[i].thirst = statusThreshold;
             cout << state.team[i].name << " is severely injured by thirst!\n";
         }
 
@@ -223,10 +249,8 @@ bool checkGameOver(const GameState& state) {
     }
     if (! peoplealive) 
         return true;
-    // Another approach involved to check the game status is to have a temporary test target day
-    // In the first version, the target day is set to be 3 days for simplicity
-    // But the plan is to set it as a variable called 'targetday' in the future work
-    // It may vary with the difficulty of the game or player's own settings
+    // Another approach involved to check the game status is to have a target day
+    // The current campaign target is 15 days and is set by the selected difficulty
     if (state.day > state.targetday)
         return true;
     (void)state;
@@ -267,6 +291,9 @@ void runGame() {
             state.team = nullptr; // or NULL ?
             state.teamSize = 0; // 0 characters at the start
             state.gameOver = false; // game is not over at the start
+            state.difficulty = 2;
+
+            chooseDifficulty(state);
 
             // Initialize a new game
             initNewGame(state);
@@ -277,6 +304,8 @@ void runGame() {
             while (!state.gameOver) {
                 printDailyStatus(state); // show the current day, inventory, and character status
                 runOneDay(state); // progress the game by one day
+                triggerRandomEvent(state); // reserved hook for the event module
+                runExplorationDecision(state); // reserved hook for the exploration module
                 state.gameOver = checkGameOver(state); // check if the game should end after the day's events
             }
 
