@@ -2,6 +2,7 @@
 #include "config.h"
 #include "event.h"
 #include "exploration.h"
+#include "player.h"
 
 #include <iostream>
 #include <limits>
@@ -16,13 +17,7 @@ using namespace std;
 // - run one in-game day
 // - check whether the game should stop
 
-void reduceStatus(int& value, int amount) {
-    if (value > amount) {
-        value -= amount;
-    } else {
-        value = 0;
-    }
-}
+
 
 void initNewGame(GameState& state) {
     // Gu Xiangyi:
@@ -240,20 +235,13 @@ bool checkGameOver(const GameState& state) {
         return true;
     //Above are two simple conditions set to end the game    
     //Below verify the status of all the team members
-    bool peoplealive = false;
-    for (int i = 0;i<state.teamSize;++i) {
-        if (state.team[i].alive) {
-            peoplealive = true;
-            break;
-        }
-    }
-    if (! peoplealive) 
+    if (!isAnyoneAlive(state)) 
         return true;
     // Another approach involved to check the game status is to have a target day
     // The current campaign target is 15 days and is set by the selected difficulty
     if (state.day > state.targetday)
         return true;
-    (void)state;
+
     return false;
 }
 
