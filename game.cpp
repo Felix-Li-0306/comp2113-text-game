@@ -291,9 +291,9 @@ void runGame() {
             // Each iteration represents one day in the game
             while (!state.gameOver) {
                 printDailyStatus(state); // show the current day, inventory, and character status
-                runOneDay(state); // progress the game by one day
                 triggerRandomEvent(state); // reserved hook for the event module
                 runExplorationDecision(state); // reserved hook for the exploration module
+                runOneDay(state); // progress the game by one day
                 state.gameOver = checkGameOver(state); // check if the game should end after the day's events
             }
 
