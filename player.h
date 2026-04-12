@@ -3,6 +3,8 @@
 
 #include "game.h"
 
+void reduceStatus(int& value, int amount);
+
 //Update the status of all surviving characters daily (hunger, thirst, health) and apply the effects of resource consumption
 void updateCharactersDaily(GameState& state);
 

@@ -8,35 +8,35 @@ std::vector<Event> eventPool;
 // Player finds extra food
 void findFood(GameState& state) {
     std::cout << "You found extra food!\n";
-    state.food += 2;
+    state.inventory.food += 2;
 }
 
 // Water supply is damaged
 void waterLeak(GameState& state) {
     std::cout << "Water leaked!\n";
-    state.water -= 2;
+    state.inventory.water -= 2;
 }
 
 // A character gets sick and loses health
 void sickness(GameState& state) {
     std::cout << "Someone got sick!\n";
 
-    if (!state.characters.empty()) {
-        state.characters[0].health -= 20; // reduce health
+    if (state.team != nullptr && state.teamSize > 0) {
+        state.team[0].health -= 20; // reduce health
     }
 }
 
 // Raiders attack and steal resources
 void raiderAttack(GameState& state) {
     std::cout << "Raiders attacked!\n";
-    state.food -= 1;
-    state.water -= 1;
+    state.inventory.food -= 1;
+    state.inventory.water -= 1;
 }
 
 // Player finds a medkit
 void findMedkit(GameState& state) {
     std::cout << "Found a medkit!\n";
-    state.medkit += 1;
+    state.inventory.medicine += 1;
 }
 // Initialize all events and assign weights
 void initEvents() {
@@ -53,11 +53,17 @@ void initEvents() {
 }
 // Select one event based on weight
 Event& getRandomEvent() {
+    static Event fallbackEvent = {"No Event", 1, nullptr};
     int totalWeight = 0;
 
     // Calculate total weight
     for (auto& e : eventPool) {
         totalWeight += e.weight;
+    }
+
+    if (eventPool.empty() || totalWeight <= 0) {
+        std::cerr << "Event pool is not initialized correctly.\n";
+        return fallbackEvent;
     }
 
     // Generate random number within range
@@ -76,11 +82,21 @@ Event& getRandomEvent() {
 }
 // Trigger a random event with a fixed probability
 void triggerRandomEvent(GameState& state) {
+    if (eventPool.empty()) {
+        std::cerr << "Event pool is empty. Skipping random event.\n";
+        return;
+    }
+
     int chance = rand() % 100;
 
     // 70% chance to trigger an event
     if (chance < 70) {
         Event& e = getRandomEvent();
+
+        if (e.effect == nullptr) {
+            std::cerr << "No valid event effect available. Skipping event.\n";
+            return;
+        }
 
         std::cout << "\n[Event] " << e.name << "\n";
 
