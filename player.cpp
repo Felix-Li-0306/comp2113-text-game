@@ -1,7 +1,8 @@
 #include "player.h"
 #include <iostream>
 
-// 辅助函数：减少状态值（饥饿/口渴）
+// Reduces a status value (hunger/thirst) by a specified amount
+// Ensures the value doesn't go below zero
 void reduceStatus(int& value, int amount) {
     if (value > amount) {
         value -= amount;
@@ -10,7 +11,8 @@ void reduceStatus(int& value, int amount) {
     }
 }
 
-// 计算每日食物消耗量
+// Calculates daily food consumption based on number of alive characters
+// Each alive character consumes 1 unit of food per day
 int getDailyFoodConsumption(const GameState& state) {
     int aliveCount = 0;
     for (int i = 0; i < state.teamSize; ++i) {
@@ -18,10 +20,11 @@ int getDailyFoodConsumption(const GameState& state) {
             aliveCount++;
         }
     }
-    return aliveCount; // 每个存活角色每天消耗1单位食物
+    return aliveCount;
 }
 
-// 计算每日水消耗量
+// Calculates daily water consumption based on number of alive characters
+// Each alive character consumes 1 unit of water per day
 int getDailyWaterConsumption(const GameState& state) {
     int aliveCount = 0;
     for (int i = 0; i < state.teamSize; ++i) {
@@ -29,17 +32,17 @@ int getDailyWaterConsumption(const GameState& state) {
             aliveCount++;
         }
     }
-    return aliveCount; // 每个存活角色每天消耗1单位水
+    return aliveCount;
 }
 
-// 应用食物短缺造成的伤害
+// Applies damage to all alive characters due to food shortage
+// Each unit of food shortage causes 5 damage points to each character
 void applyStarvationDamage(GameState& state, int foodShortage) {
     for (int i = 0; i < state.teamSize; ++i) {
         if (state.team[i].alive) {
-            // 每单位短缺造成5点伤害
             state.team[i].health -= foodShortage * 5;
             
-            // 防止健康值变为负数
+            // Prevent health from going negative
             if (state.team[i].health <= 0) {
                 state.team[i].alive = false;
                 state.team[i].health = 0;
@@ -48,14 +51,14 @@ void applyStarvationDamage(GameState& state, int foodShortage) {
     }
 }
 
-// 应用缺水造成的伤害
+// Applies damage to all alive characters due to water shortage
+// Each unit of water shortage causes 5 damage points to each character
 void applyDehydrationDamage(GameState& state, int waterShortage) {
     for (int i = 0; i < state.teamSize; ++i) {
         if (state.team[i].alive) {
-            // 每单位短缺造成5点伤害
             state.team[i].health -= waterShortage * 5;
             
-            // 防止健康值变为负数
+            // Prevent health from going negative
             if (state.team[i].health <= 0) {
                 state.team[i].alive = false;
                 state.team[i].health = 0;
@@ -64,7 +67,8 @@ void applyDehydrationDamage(GameState& state, int waterShortage) {
     }
 }
 
-// 更新角色生命状态（健康值检查）
+// Updates character vital status (alive/dead) based on health
+// Marks characters as dead if their health drops to 0 or below
 void refreshCharacterVitalStatus(GameState& state) {
     for (int i = 0; i < state.teamSize; ++i) {
         if (state.team[i].alive && state.team[i].health <= 0) {
@@ -74,7 +78,7 @@ void refreshCharacterVitalStatus(GameState& state) {
     }
 }
 
-// 检查是否有存活角色
+// Checks if there's at least one alive character in the team
 bool isAnyoneAlive(const GameState& state) {
     for (int i = 0; i < state.teamSize; ++i) {
         if (state.team[i].alive) {
@@ -84,65 +88,71 @@ bool isAnyoneAlive(const GameState& state) {
     return false;
 }
 
-// 角色状态更新核心函数
+// Core function: Updates character status for a new day
+// Handles resource consumption, status deterioration, and health effects
 void updateCharactersDaily(GameState& state) {
-    // 1. 计算存活角色数量
+    // 1. Calculate number of alive characters
     const int aliveCount = getDailyFoodConsumption(state);
     
-    // 如果没有人存活，游戏应该结束（但这里不设置gameOver，由主流程处理）
+    // If no one is alive, skip further processing
     if (aliveCount == 0) {
         return;
     }
 
-    // 2. 处理食物消耗
+    // 2. Process food consumption
     const int foodNeeded = aliveCount;
     if (state.inventory.food >= foodNeeded) {
+        // Sufficient food: reduce inventory and improve hunger status
         state.inventory.food -= foodNeeded;
-        // 减少饥饿值
         for (int i = 0; i < state.teamSize; ++i) {
             if (state.team[i].alive) {
                 reduceStatus(state.team[i].hunger, 20);
             }
         }
     } else {
+        // Food shortage: apply damage to all characters
         const int shortage = foodNeeded - state.inventory.food;
         state.inventory.food = 0;
         applyStarvationDamage(state, shortage);
         std::cout << "Food shortage! Everyone suffers from starvation damage.\n";
     }
 
-    // 3. 处理水消耗
+    // 3. Process water consumption
     const int waterNeeded = aliveCount;
     if (state.inventory.water >= waterNeeded) {
+        // Sufficient water: reduce inventory and improve thirst status
         state.inventory.water -= waterNeeded;
-        // 减少口渴值
         for (int i = 0; i < state.teamSize; ++i) {
             if (state.team[i].alive) {
                 reduceStatus(state.team[i].thirst, 20);
             }
         }
     } else {
+        // Water shortage: apply damage to all characters
         const int shortage = waterNeeded - state.inventory.water;
         state.inventory.water = 0;
         applyDehydrationDamage(state, shortage);
         std::cout << "Water shortage! Everyone suffers from dehydration damage.\n";
     }
 
-    // 4. 更新角色状态
-    const int statusThreshold = 150; // 状态阈值
+    // 4. Update character status for the new day
+    const int statusThreshold = 150; // Maximum value for hunger/thirst
+    
     for (int i = 0; i < state.teamSize; ++i) {
         if (!state.team[i].alive) continue;
 
-        // 每天增加饥饿和口渴值
+        // Daily increase in hunger and thirst
         state.team[i].hunger += 10;
         state.team[i].thirst += 10;
 
-        // 检查是否超过阈值
+        // Apply damage if hunger exceeds threshold
         if (state.team[i].hunger > statusThreshold) {
             state.team[i].health -= 20;
             state.team[i].hunger = statusThreshold;
             std::cout << state.team[i].name << " is severely injured by hunger!\n";
         }
+        
+        // Apply damage if thirst exceeds threshold
         if (state.team[i].thirst > statusThreshold) {
             state.team[i].health -= 20;
             state.team[i].thirst = statusThreshold;
@@ -150,6 +160,6 @@ void updateCharactersDaily(GameState& state) {
         }
     }
 
-    // 5. 刷新角色生命状态
+    // 5. Update vital status after all changes
     refreshCharacterVitalStatus(state);
 }
