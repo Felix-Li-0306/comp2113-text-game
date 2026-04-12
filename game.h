@@ -3,6 +3,7 @@
 
 #include <string>
 
+// Character structure to represent each team member
 struct Character {
     std::string name;
     bool alive;
@@ -10,7 +11,7 @@ struct Character {
     int thirst;
     int health;
 };
-
+// Inventory structure to manage resources
 struct Inventory {
     int food;
     int water;
@@ -18,19 +19,29 @@ struct Inventory {
     int tools;
 };
 
+// GameState structure to hold the overall state of the game
 struct GameState {
     int day;
+    int targetday;
+    int difficulty;
+    float eventPressure;
+    int exploreCooldown;
     Inventory inventory;
     Character* team;
     int teamSize;
     bool gameOver;
 };
 
+// Function declarations
 void runGame();
 void initNewGame(GameState& state);
 void printDailyStatus(const GameState& state);
 void runOneDay(GameState& state);
 bool checkGameOver(const GameState& state);
 void cleanupGame(GameState& state);
+
+// Forward declarations for event and exploration functions
+void triggerRandomEvent(GameState& state);
+void runExplorationDecision(GameState& state);
 
 #endif
