@@ -3,6 +3,8 @@
 
 #include "game.h"
 
+// Main function to handle exploration decision in the shelter phase.
+// Called once per day (or at configurable intervals) from game.cpp.
 void runExplorationDecision(GameState& state);
 
-#endif
+#endif // EXPLORATION_H
