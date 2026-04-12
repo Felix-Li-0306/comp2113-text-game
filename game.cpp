@@ -9,6 +9,39 @@
 
 using namespace std;
 
+static const char* getDifficultyName(int difficulty) {
+    if (difficulty == 1) return "Easy";
+    if (difficulty == 3) return "Hard";
+    return "Normal";
+}
+
+static void waitForContinue() {
+    cout << "\nPress Enter to continue...";
+    cin.ignore(numeric_limits<streamsize>::max(), '\n');
+    cin.get();
+}
+
+static void printFinalSummary(const GameState& state) {
+    int survivors = 0;
+    for (int i = 0; i < state.teamSize; ++i) {
+        if (state.team[i].alive) {
+            survivors++;
+        }
+    }
+
+    const bool victory = survivors > 0 && state.day > state.targetday;
+
+    cout << "\n========== Final Summary ==========\n";
+    cout << (victory ? "Outcome: Victory\n" : "Outcome: Failure\n");
+    cout << "Days Reached: " << (state.day - 1) << " / " << state.targetday << "\n";
+    cout << "Survivors: " << survivors << " / " << state.teamSize << "\n";
+    cout << "Food: " << state.inventory.food << "\n";
+    cout << "Water: " << state.inventory.water << "\n";
+    cout << "Medicine: " << state.inventory.medicine << "\n";
+    cout << "Tools: " << state.inventory.tools << "\n";
+    cout << "===================================\n";
+}
+
 // Stage 1 skeleton requirements:
 // - show a main menu
 // - support New Game and Quit
@@ -84,6 +117,7 @@ void printDailyStatus(const GameState& state) {
 
     cout << "\n========================================\n";
     cout << "Day " << state.day << " Status\n";   // show current in-game day
+    cout << "Difficulty: " << getDifficultyName(state.difficulty) << "\n";
     cout << "========================================\n";
 
     // ----- Inventory Section -----
@@ -93,6 +127,7 @@ void printDailyStatus(const GameState& state) {
     cout << "Water: " << state.inventory.water << "\n";
     cout << "Medicine: " << state.inventory.medicine << "\n";
     cout << "Tools: " << state.inventory.tools << "\n";
+    cout << "Explore Cooldown: " << state.exploreCooldown << "\n";
 
     cout << "\nTeam Status:\n";
 
@@ -121,109 +156,19 @@ void printDailyStatus(const GameState& state) {
 }
 
 void runOneDay(GameState& state) {
-    // Chen Yilin:
-    // Implement one-day progression with minimal stage-1 logic.
-    // Each day: consume food/water per alive character, update hunger/thirst,
-    // apply damage if resources are insufficient or thresholds exceeded,
-    // then advance the day counter.
-
-    // 1. Count alive characters
-    int aliveCount = 0;
-    for (int i = 0; i < state.teamSize; ++i) {
-        if (state.team[i].alive) {
-            aliveCount++;
-        }
-    }
-
-    // If no one is alive, end the game immediately
-    if (aliveCount == 0) {
+    if (!isAnyoneAlive(state)) {
         state.gameOver = true;
         return;
     }
 
-    // 2. Consume food and water (each alive character needs 1 food and 1 water per day)
-    int foodNeeded = aliveCount;
-    int waterNeeded = aliveCount;
+    updateCharactersDaily(state);
 
-    // Food consumption
-    if (state.inventory.food >= foodNeeded) {
-        state.inventory.food -= foodNeeded;
-        for (int i = 0; i < state.teamSize; ++i) {
-            if (state.team[i].alive) {
-                reduceStatus(state.team[i].hunger, 20);
-            }
-        }
-    } else {
-        int shortage = foodNeeded - state.inventory.food;
-        state.inventory.food = 0;
-        // Each missing food unit deals 5 damage to every alive character
-        for (int i = 0; i < state.teamSize; ++i) {
-            if (state.team[i].alive) {
-                state.team[i].health -= shortage * 5;
-                if (state.team[i].health <= 0) {
-                    state.team[i].alive = false;
-                    state.team[i].health = 0;
-                }
-            }
-        }
-        cout << "Food shortage! Everyone suffers from hunger damage.\n";
+    if (!isAnyoneAlive(state)) {
+        state.gameOver = true;
+        return;
     }
 
-    // Water consumption
-    if (state.inventory.water >= waterNeeded) {
-        state.inventory.water -= waterNeeded;
-        for (int i = 0; i < state.teamSize; ++i) {
-            if (state.team[i].alive) {
-                reduceStatus(state.team[i].thirst, 20);
-            }
-        }
-    } else {
-        int shortage = waterNeeded - state.inventory.water;
-        state.inventory.water = 0;
-        for (int i = 0; i < state.teamSize; ++i) {
-            if (state.team[i].alive) {
-                state.team[i].health -= shortage * 5;
-                if (state.team[i].health <= 0) {
-                    state.team[i].alive = false;
-                    state.team[i].health = 0;
-                }
-            }
-        }
-        cout << "Water shortage! Everyone suffers from dehydration damage.\n";
-    }
-
-    // 3. Update hunger and thirst for each alive character
-    const int statusThreshold = 150;
-    for (int i = 0; i < state.teamSize; ++i) {
-        if (!state.team[i].alive) continue;
-
-        state.team[i].hunger += 10;
-        state.team[i].thirst += 10;
-
-        if (state.team[i].hunger > statusThreshold) {
-            state.team[i].health -= 20;
-            state.team[i].hunger = statusThreshold;
-            cout << state.team[i].name << " is severely injured by hunger!\n";
-        }
-        if (state.team[i].thirst > statusThreshold) {
-            state.team[i].health -= 20;
-            state.team[i].thirst = statusThreshold;
-            cout << state.team[i].name << " is severely injured by thirst!\n";
-        }
-
-        if (state.team[i].health <= 0) {
-            state.team[i].alive = false;
-            state.team[i].health = 0;
-            cout << state.team[i].name << " did not survive the day...\n";
-        }
-    }
-
-    // 4. Advance the day counter
     state.day++;
-
-    // 5. Print a simple separator for readability (optional)
-    cout << "\nDay " << state.day << " begins.\n";
-    cout << "----------------------------------------\n";
 }
 
 bool checkGameOver(const GameState& state) {
@@ -231,10 +176,6 @@ bool checkGameOver(const GameState& state) {
     // a threshold validation which is intended to check whether the game is over or not
     // The first approach is realized by implementing several checks on characters' related variables
     // such as 'alive','hunger','thirst' and 'health'
-    if (state.inventory.food < 0 || state.inventory.water < 0) 
-        return true;
-    //Above are two simple conditions set to end the game    
-    //Below verify the status of all the team members
     if (!isAnyoneAlive(state)) 
         return true;
     // Another approach involved to check the game status is to have a target day
@@ -291,13 +232,37 @@ void runGame() {
             // Each iteration represents one day in the game
             while (!state.gameOver) {
                 printDailyStatus(state); // show the current day, inventory, and character status
-                triggerRandomEvent(state); // reserved hook for the event module
-                runExplorationDecision(state); // reserved hook for the exploration module
                 runOneDay(state); // progress the game by one day
+
+                if (state.gameOver || checkGameOver(state)) {
+                    state.gameOver = true;
+                    break;
+                }
+
+                triggerRandomEvent(state); // reserved hook for the event module
+
+                if (checkGameOver(state)) {
+                    state.gameOver = true;
+                    break;
+                }
+
+                if (state.exploreCooldown <= 0) {
+                    runExplorationDecision(state); // reserved hook for the exploration module
+                    waitForContinue();
+                } else {
+                    cout << "Exploration is unavailable today. Cooldown: "
+                         << state.exploreCooldown << " day(s).\n";
+                }
+
+                if (state.exploreCooldown > 0) {
+                    state.exploreCooldown--;
+                }
+
                 state.gameOver = checkGameOver(state); // check if the game should end after the day's events
             }
 
-            cout << "\nGame Over. Returning to main menu...\n";
+            printFinalSummary(state);
+            cout << "\nReturning to main menu...\n";
 
             // Clean up dynamic memory to avoid leaks
             cleanupGame(state);

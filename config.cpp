@@ -6,26 +6,26 @@ using namespace std;
 DifficultyConfig getDifficultyConfig(int difficultyChoice) {
     DifficultyConfig cfg;
     if (difficultyChoice == 1) {       // Easy
-        cfg.startFood     = 60;
-        cfg.startWater    = 60;
-        cfg.startMedicine = 4;
-        cfg.startTools    = 2;
-        cfg.dayTarget     = 15;
-        cfg.eventPressure = 0.7f;
-    } else if (difficultyChoice == 3) { // Hard
-        cfg.startFood     = 48;
-        cfg.startWater    = 48;
+        cfg.startFood     = 18;
+        cfg.startWater    = 18;
         cfg.startMedicine = 2;
-        cfg.startTools    = 0;
-        cfg.dayTarget     = 15;
-        cfg.eventPressure = 1.3f;
-    } else {                            // Normal (default)
-        cfg.startFood     = 54;
-        cfg.startWater    = 54;
-        cfg.startMedicine = 3;
         cfg.startTools    = 1;
-        cfg.dayTarget     = 15;
-        cfg.eventPressure = 1.0f;
+        cfg.dayTarget     = 10;
+        cfg.eventPressure = 0.55f;
+    } else if (difficultyChoice == 3) { // Hard
+        cfg.startFood     = 11;
+        cfg.startWater    = 11;
+        cfg.startMedicine = 1;
+        cfg.startTools    = 0;
+        cfg.dayTarget     = 7;
+        cfg.eventPressure = 0.80f;
+    } else {                            // Normal (default)
+        cfg.startFood     = 14;
+        cfg.startWater    = 14;
+        cfg.startMedicine = 1;
+        cfg.startTools    = 1;
+        cfg.dayTarget     = 8;
+        cfg.eventPressure = 0.70f;
     }
     return cfg;
 }
