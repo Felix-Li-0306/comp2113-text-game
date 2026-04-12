@@ -1,5 +1,7 @@
 #include "event.h"
+#include <iostream>
+#include <cstdlib>
+#include <ctime>
 
-void triggerRandomEvent(GameState& state) {
-    (void)state;
-}
+// Global event pool storing all possible events
+std::vector<Event> eventPool;
