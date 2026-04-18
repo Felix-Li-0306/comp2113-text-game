@@ -228,6 +228,7 @@ void runGame() {
             state.gameOver = false; // game is not over at the start
             // use a signal to indicate whether the game is ready
             bool ready = false;
+            bool returnMenu = false;
             if (choice == 1) {
                 state.difficulty = 2;
                 chooseDifficulty(state);
@@ -263,7 +264,6 @@ void runGame() {
             if (ready) {
                 // Main game loop
                 // Each iteration represents one day in the game
-                bool returnMenu = false;
                 // above is newly added to signal the return to main menu
                 while (!state.gameOver) {
                     printDailyStatus(state); // show the current day, inventory, and character status
