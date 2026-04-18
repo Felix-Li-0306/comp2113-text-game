@@ -22,6 +22,9 @@ void refreshCharacterVitalStatus(GameState& state);
 //Check if there are any surviving characters
 bool isAnyoneAlive(const GameState& state);
 
+//Choose by the player who to give the medicine to, and call useMedicine if valid
+void playerChooseMedicine(GameState& state);
+
 // Use medicine: consume 1 medicine to restore 25 health points to the specified character
 // Returns true if used successfully, false if failed (insufficient medicine or invalid character)
 bool useMedicine(GameState& state, int characterIndex);
