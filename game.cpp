@@ -3,7 +3,7 @@
 #include "event.h"
 #include "exploration.h"
 #include "player.h"
-
+#include "save.h"
 #include <iostream>
 #include <limits>
 
@@ -184,7 +184,7 @@ bool checkGameOver(const GameState& state) {
         return true;
     // 3. If nobody still remains alive in the team, return false 
     if (state.team == nullptr || state.teamSize <= 0)
-        return false
+        return false;
     
     return false;
 }
@@ -290,7 +290,7 @@ void runGame() {
                         }
                         // 2.save game
                         if (action == 2) {
-                            displaySaveSlots();
+                            displayAllSaves();
                             cout << "Enter 'save' number to save to 'save' 1-5, or 0 to cancel: ";
                             int number;
                             if (!(cin >> number)) {
@@ -300,8 +300,7 @@ void runGame() {
                             else if (number==1 || number==2 || number==3 || number==4 || number==5) {
                                 bool inputName = false;
                                 while (!inputName) {
-                                    cout << "Enter a name for this save:
-                                    (only English characters and space are accepted) " << endl;
+                                    cout << "Enter a name for this save:\n(only English characters and space are accepted) " << endl;                            
                                     string saveName;
                                     if (!(getline(cin,saveName)))
                                         continue;
@@ -323,7 +322,7 @@ void runGame() {
                             cout << "Invalid action. Please choose again." << endl;
                         }
                     }
-                    if (return) {
+                    if (returnMenu) {
                         break;
                     }
                     //then go on to run one day
@@ -357,7 +356,7 @@ void runGame() {
                 }
             }
             // check if the player return to the main menu because the game is over
-            if (!return) 
+            if (!returnMenu) 
                 printFinalSummary(state);
             cout << "\nReturning to main menu...\n";
 
