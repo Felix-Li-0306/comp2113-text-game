@@ -67,6 +67,104 @@ void applyDehydrationDamage(GameState& state, int waterShortage) {
     }
 }
 
+
+/*
+ * Uses medicine to heal a specified character.
+ * Consumes 1 medicine to restore 25 health points to the target character.
+ * Includes health cap protection (max 100 health).
+ * 
+ * @param state:The current game state
+ * @param characterIndex:The index of the character to heal
+ * @return true if medicine was successfully used, false otherwise
+ */
+ void playerChooseMedicine(GameState& state) {
+    if (state.inventory.medicine <= 0) {
+        cout << "No medicine available.\n";
+        return;
+    }
+
+    cout << "\nSelect a character to heal:\n";
+    for (int i = 0; i < state.teamSize; ++i) {
+        cout << i + 1 << ". " << state.team[i].name
+             << " (Health: " << state.team[i].health << "/100, "
+             << (state.team[i].alive ? "Alive" : "Dead") << ")\n";
+    }
+    cout << "0. Cancel\n";
+    cout << "Your choice: ";
+
+    int choice;
+    cin >> choice;
+
+    if (choice == 0) {
+        cout << "Cancelled.\n";
+        return;
+    }
+
+    int index = choice - 1;
+    if (index < 0 || index >= state.teamSize) {
+        cout << "Invalid choice.\n";
+        return;
+    }
+
+    bool success = useMedicine(state, index);
+    if (!success) {
+        cout << "Failed to use medicine.\n";
+    }
+}
+
+bool useMedicine(GameState& state, int characterIndex) {
+    // 1. Check if medicine is available
+    if (state.inventory.medicine <= 0) {
+        std::cout << "No medicine available in inventory.\n";
+        return false;
+    }
+    
+    // 2. Validate character index
+    if (characterIndex < 0 || characterIndex >= state.teamSize) {
+        std::cout << "Invalid character index.\n";
+        return false;
+    }
+    
+    // 3. Check if character is alive
+    if (!state.team[characterIndex].alive) {
+        std::cout << "Cannot use medicine on a dead character.\n";
+        return false;
+    }
+    
+    // 4. Optional: Check if character is already at full health
+    if (state.team[characterIndex].health >= 100) {
+        std::cout << state.team[characterIndex].name << " is already at full health.\n";
+        return false;
+    }
+    
+    // 5. Consume 1 medicine
+    state.inventory.medicine--;
+    
+    // 6. Restore health (25 points) with cap protection
+    int newHealth = state.team[characterIndex].health + 25;
+    if (newHealth > 100) {
+        newHealth = 100;
+    }
+    
+    int healthRestored = newHealth - state.team[characterIndex].health;
+    state.team[characterIndex].health = newHealth;
+    
+    // 7. Output the result
+    std::cout << "Used 1 medicine on " << state.team[characterIndex].name 
+              << ". Health restored by " << healthRestored 
+              << " points. Current health: " << state.team[characterIndex].health 
+              << "/100.\n";
+    
+    // 8. Re-check character vital status (in case rescued from near-death)
+    // This is for completeness, though we already checked alive status
+    if (state.team[characterIndex].health > 0 && !state.team[characterIndex].alive) {
+        state.team[characterIndex].alive = true;
+    }
+    
+    return true;
+}
+
+
 // Updates character vital status (alive/dead) based on health
 // Marks characters as dead if their health drops to 0 or below
 void refreshCharacterVitalStatus(GameState& state) {
