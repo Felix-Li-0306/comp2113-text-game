@@ -2,7 +2,8 @@
 #include <iostream>
 #include <cstdlib>
 #include <ctime>
-
+#include <vector> 
+using namespace std;
 // Global event pool storing all possible events
 std::vector<Event> eventPool;
 namespace {
@@ -102,13 +103,6 @@ void initEvents() {
         {"Tool Break", 10, toolBreak},
         {"Minor Recovery", 15, minorRecovery}
     };
-
-    // Seed random number generator (run once)
-    static bool seeded = false;
-    if (!seeded) {
-        srand(time(0));
-        seeded = true;
-    }
 }
 // Select one event based on weight
 Event& getRandomEvent() {
@@ -147,11 +141,10 @@ void triggerRandomEvent(GameState& state) {
         std::cerr << "Event pool is empty. Skipping random event.\n";
         return;
     }
-
+    int threshold = static_cast<int>(state.eventPressure * 100);
     int chance = rand() % 100;
 
-    // 70% chance to trigger an event
-    if (chance < 70) {
+    if (chance < threshold) {
         Event& e = getRandomEvent();
 
         if (e.effect == nullptr) {
