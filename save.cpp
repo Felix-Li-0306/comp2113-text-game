@@ -38,7 +38,7 @@ void displayAllSaves() {
     }
     cout << "===================================" << endl;
 }
-bool saveGame(GameState &state, int save, const string &filename) {
+bool saveGame(const GameState &state, int save, const string &customname) {
     //for the situation where save is out of range
     if (save < 1 || save > 5) 
         return false;
@@ -78,7 +78,7 @@ bool saveGame(GameState &state, int save, const string &filename) {
     }
 
     //3.finally disconnects the file stream from external file
-    fout.close()
+    fout.close();
     cout << "The current game is successfully saved to save:" << save << " !" << endl;
     return true;
 }
@@ -126,7 +126,7 @@ bool loadGame(GameState &state, int save) {
     state.teamSize = currTeamSize;
     if (state.teamSize > 0) {
         for (int i = 0; i < state.teamSize; ++i) {
-            getline(inFile, state.team[i].name);
+            getline(fin, state.team[i].name);
             fin >> state.team[i].alive;
             fin >> state.team[i].hunger;
             fin >> state.team[i].thirst;
