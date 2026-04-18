@@ -1,6 +1,6 @@
 #include "player.h"
 #include <iostream>
-
+using namespace std;
 // Reduces a status value (hunger/thirst) by a specified amount
 // Ensures the value doesn't go below zero
 void reduceStatus(int& value, int amount) {
