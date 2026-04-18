@@ -204,75 +204,170 @@ void runGame() {
         // ==== Main Menu ====
         cout << "\n========== Shelter Seconds ==========\n";
         cout << "1. New Game\n";
-        cout << "2. Quit\n";
+        //Zhao Yiwei: add an extra option in order to realize the function of saves
+        cout << "2. Load Saved Games" << endl;
+        cout << "3. Quit\n";
         cout << "Select an option: ";
 
         int choice;
         if (!(cin >> choice)) {
             cin.clear(); // clear error state
             cin.ignore(numeric_limits<streamsize>::max(), '\n'); // discard invalid input
+            cout << "Invalid input." << endl;
             continue;
         }
 
-        if (choice == 1) {
-            // Initialize a new game state
+        if (choice == 1 || choice == 2) {
+            // Whether choice = 1 or 2, both needed to initialize a new game state
             GameState state{};
             state.team = nullptr; // or NULL ?
             state.teamSize = 0; // 0 characters at the start
             state.gameOver = false; // game is not over at the start
-            state.difficulty = 2;
-
-            chooseDifficulty(state);
-
-            // Initialize a new game
-            initNewGame(state);
-            cout << "\nA new game has started.\n";
-
-            // Main game loop
-            // Each iteration represents one day in the game
-            while (!state.gameOver) {
-                printDailyStatus(state); // show the current day, inventory, and character status
-                runOneDay(state); // progress the game by one day
-
-                if (state.gameOver || checkGameOver(state)) {
-                    state.gameOver = true;
-                    break;
+            // use a signal to indicate whether the game is ready
+            bool ready = false;
+            if (choice == 1) {
+                state.difficulty = 2;
+                chooseDifficulty(state);
+                // Initialize a new game
+                initNewGame(state);
+                cout << "\nA new game has started." << endl;
+                ready = true;
+            }
+            else if (choice == 2) {
+                displayAllSaves();
+                cout << "Enter save number to load game(1-5), or 0 to cancel: " << endl;
+                int num;
+                if (!(cin >> num)) {
+                    cin.clear();
+                    cin.ignore(numeric_limits<streamsize>::max(), '\n');
+                    cout << "Invalid input." << endl;
                 }
-
-                triggerRandomEvent(state); // reserved hook for the event module
-
-                if (checkGameOver(state)) {
-                    state.gameOver = true;
-                    break;
+                else if (num==1 || num==2 || num==3 || num==4 || num==5) {
+                    if (loadGame(state, num)) {
+                        ready = true;
+                    }
                 }
-
-                if (state.exploreCooldown <= 0) {
-                    runExplorationDecision(state); // reserved hook for the exploration module
-                    waitForContinue();
-                } else {
-                    cout << "Exploration is unavailable today. Cooldown: "
-                         << state.exploreCooldown << " day(s).\n";
+                else if (num != 0) {
+                    cout << "Invalid input number!" << endl;
                 }
-
-                if (state.exploreCooldown > 0) {
-                    state.exploreCooldown--;
+                //considering when num=0, we shall return to main menu
+                else if (num == 0) {
+                    cout << "Returning to main menu." << endl;
+                    continue;
                 }
+            }
+            //enter every day loop
+            if (ready) {
+                // Main game loop
+                // Each iteration represents one day in the game
+                bool returnMenu = false;
+                // above is newly added to signal the return to main menu
+                while (!state.gameOver) {
+                    printDailyStatus(state); // show the current day, inventory, and character status
+                    // add new UI to realize game savings at any static moment.
+                    bool toAction = false;
+                    while (toAction == false) {
+                        cout << "\n--------- System Menu --------\n";
+                        cout << "1. Continue with the game\n";
+                        cout << "2. Save Game\n";
+                        cout << "3. Quit to Main Menu\n";
+                        cout << "Select action: ";
+
+                        int action;
+                        if (!(cin >> action)) {
+                            cin.clear();
+                            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+                            cout << "Invalid input. Please enter a number.\n";
+                            continue;
+                        }
+                        // 1.continue game
+                        if (action == 1) {
+                            toAction = true;
+                            continue;
+                        }
+                        // 2.save game
+                        if (action == 2) {
+                            displaySaveSlots();
+                            cout << "Enter 'save' number to save to 'save' 1-5, or 0 to cancel: ";
+                            int number;
+                            if (!(cin >> number)) {
+                                cin.clear();
+                                cin.ignore(numeric_limits<streamsize>::max(), '\n');
+                            }
+                            else if (number==1 || number==2 || number==3 || number==4 || number==5) {
+                                bool inputName = false;
+                                while (!inputName) {
+                                    cout << "Enter a name for this save:
+                                    (only English characters and space are accepted) " << endl;
+                                    string saveName;
+                                    if (!(getline(cin,saveName)))
+                                        continue;
+                                    //considering players may make mistakes when naming
+                                    //hence add a default one
+                                    if (saveName.empty()) {
+                                        saveName = "Day " + to_string(state.day) + " Save(named with only space or not named)";
+                                    }
+                                    saveGame(state, number, saveName);
+                                }
+                            }
+                        }
+                        //return to the main menu
+                        else if (action == 3) {
+                            returnMenu = true;
+                            toAction = true;
+                        }
+                        else {
+                            cout << "Invalid action. Please choose again." << endl;
+                        }
+                    }
+                    if (return) {
+                        break;
+                    }
+                    //then go on to run one day
+                    runOneDay(state); // progress the game by one day
+
+                    if (state.gameOver || checkGameOver(state)) {
+                        state.gameOver = true;
+                        break;
+                    }
+
+                    triggerRandomEvent(state); // reserved hook for the event module
+
+                    if (checkGameOver(state)) {
+                        state.gameOver = true;
+                        break;
+                    }
+
+                    if (state.exploreCooldown <= 0) {
+                        runExplorationDecision(state); // reserved hook for the exploration module
+                        waitForContinue();
+                    } else {
+                        cout << "Exploration is unavailable today. Cooldown: "
+                            << state.exploreCooldown << " day(s).\n";
+                    }
+
+                    if (state.exploreCooldown > 0) {
+                        state.exploreCooldown--;
+                    }
 
                 state.gameOver = checkGameOver(state); // check if the game should end after the day's events
+                }
             }
-
-            printFinalSummary(state);
+            // check if the player return to the main menu because the game is over
+            if (!return) 
+                printFinalSummary(state);
             cout << "\nReturning to main menu...\n";
 
             // Clean up dynamic memory to avoid leaks
             cleanupGame(state);
         }
-        else if (choice == 2) {
+
+        else if (choice == 3) {
             // Quit the game
             running = false;
         }
         else {
-            cout << "Invalid choice. Please enter 1 or 2.\n";
+            cout << "Invalid choice. Please enter 1, 2 or 3.\n";
         }
     }
     // Exit message
