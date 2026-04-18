@@ -15,6 +15,7 @@ static string getFileName(int save) {
     return "save_" + to_string(save) + ".txt";
 }
 void displayAllSaves() {
+    //demonstrate all saves
     cout << "\n=========== All Saves ===========" << endl;
     for (int i = 1; i < 6; ++i) {
         string filename = getFileName(i);
@@ -37,16 +38,21 @@ void displayAllSaves() {
     }
     cout << "===================================" << endl;
 }
-bool saveGame(GameState &state, string &filename) {
-
+bool saveGame(GameState &state, int save, const string &filename) {
+    //for the situation where save is out of range
+    if (save < 1 || save > 5) 
+        return false;
+    string filename = getFileName(save);
     //1. attempt to open the file first
     // give instant feedback if it fails to do so
     ofstream fout;
-    fout.open("filename")
+    fout.open(filename);
     if (fout.fail() || !fout) {
         cout << "Error in saving current game's file." << endl;
         return false;
     }
+    //record the customized name first
+    fout << filename << endl;
 
     //2. start to save game status in sequence
     // 2.1 save the game's basic settings
@@ -73,18 +79,25 @@ bool saveGame(GameState &state, string &filename) {
 
     //3.finally disconnects the file stream from external file
     fout.close()
-    cout << "The current game is successfully saved!" << endl;
+    cout << "The current game is successfully saved to save:" << save << " !" << endl;
     return true;
 }
 
-bool loadGame(GameState &state, const string &filename) {
+bool loadGame(GameState &state, int save) {
+    //for the situation where save is out of range
+    if (save < 1 || save > 5) 
+        return false;
+    string filename = getFileName(save);
     ifstream fin;
     fin.open("filename");
     //same: check if the game can be opened successfully
     if (fin.fail() || !fin) {
-        cout << "Error in loading last game's file." << endl;
+        cerr << "Error: Save " << save << "failed to be loaded." << endl;
         return false;
     }
+    //dispose of the first line as it's used for saves
+    string setName;
+    getline(fin,setName);
 
     //1. load basic settings
     fin >> state.day;
