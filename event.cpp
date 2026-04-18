@@ -5,47 +5,102 @@
 
 // Global event pool storing all possible events
 std::vector<Event> eventPool;
+namespace {
+    int loseResource(int& resource, int amount) {
+        if (amount <= 0) return 0;
+        int actualLoss = (resource < amount) ? resource : amount;
+        resource -= actualLoss;
+        return actualLoss;
+    }
+
+    int getRandomAliveCharacterIndex(const GameState& state) {
+        vector<int> aliveIndices;
+        for (int i = 0; i < state.teamSize; ++i) {
+            if (state.team[i].alive) {
+                aliveIndices.push_back(i);
+            }
+        }
+        if (aliveIndices.empty()) return -1;
+        return aliveIndices[rand() % aliveIndices.size()];
+    }
+}
+
 // Player finds extra food
 void findFood(GameState& state) {
-    std::cout << "You found extra food!\n";
-    state.inventory.food += 2;
+    int gained = 2 + (rand() % 4); // Randomly give player 2-5 units of food
+    state.inventory.food += gained;
+    cout << "You found a hidden stash! Gained " << gained << " food.\n";
+}
+
+// Player finds extra water
+void findWater(GameState& state) {
+    int gained = 2 + (rand() % 4);
+    state.inventory.water += gained;
+    cout << "You found clean bottled water! Gained " << gained << " water.\n";
 }
 
 // Water supply is damaged
 void waterLeak(GameState& state) {
-    std::cout << "Water leaked!\n";
-    state.inventory.water = std::max(0, state.inventory.water - 2);
+    int lostWater = loseResource(state.inventory.water, 2);
+    cout << "A pipe broke! Lost " << lostWater << " water.\n";
 }
 
 // A character gets sick and loses health
 void sickness(GameState& state) {
-    std::cout << "Someone got sick!\n";
-
-    if (state.team != nullptr && state.teamSize > 0) {
-        state.team[0].health = std::max(0, state.team[0].health - 20); // reduce health
+    int targetIdx = getRandomAliveCharacterIndex(state);
+    if (targetIdx != -1) {
+        state.team[targetIdx].health -= 20;
+        if (state.team[targetIdx].health < 0) state.team[targetIdx].health = 0;
+        cout << "Disease spreads through the shelter. " << state.team[targetIdx].name << " lost 20 health.\n";
+    } else {
+        cout << "The air is foul, but no one is left to fall ill.\n";
     }
 }
-
+// A character slightly recovers
+void minorRecovery(GameState& state) {
+    int targetIdx = getRandomAliveCharacterIndex(state);
+    if (targetIdx != -1) {
+        state.team[targetIdx].health += 15;
+        if (state.team[targetIdx].health > 100) state.team[targetIdx].health = 100;
+        cout << "A moment of peace allows " << state.team[targetIdx].name << " to rest. Recovered 15 health.\n";
+    }
+}
 // Raiders attack and steal resources
 void raiderAttack(GameState& state) {
-    std::cout << "Raiders attacked!\n";
-    state.inventory.food = std::max(0, state.inventory.food - 1);
-    state.inventory.water = std::max(0, state.inventory.water - 1);
+    if (state.inventory.tools > 0) {
+        state.inventory.tools -= 1;
+        cout << "Raiders tried to break in! You used 1 tool to barricade the door and drive them off.\n";
+    } else {
+        int fLoss = loseResource(state.inventory.food, 2);
+        int wLoss = loseResource(state.inventory.water, 2);
+        cout << "Raiders raided the shelter! You lost " << fLoss << " food and " << wLoss << " water.\n";
+    }
 }
-
 // Player finds a medkit
 void findMedkit(GameState& state) {
-    std::cout << "Found a medkit!\n";
     state.inventory.medicine += 1;
+    cout << "Lucky! You found a pristine medkit.\n";
+}
+// Player's tool break
+void toolBreak(GameState& state) {
+    if (state.inventory.tools > 0) {
+        state.inventory.tools -= 1;
+        cout << "Your most reliable tool snapped under pressure. Lost 1 tool.\n";
+    } else {
+        cout << "The shelter's structure groaned, but you have no tools left to break.\n";
+    }
 }
 // Initialize all events and assign weights
 void initEvents() {
     eventPool = {
-        {"Find Food", 30, findFood},
-        {"Water Leak", 20, waterLeak},
+        {"Find Food", 20, findFood},
+        {"Find Water", 20, findWater},
+        {"Find Medkit", 10, findMedkit},
         {"Sickness", 15, sickness},
         {"Raiders", 20, raiderAttack},
-        {"Medkit", 15, findMedkit}
+        {"Water Leak", 10, waterLeak},
+        {"Tool Break", 10, toolBreak},
+        {"Minor Recovery", 15, minorRecovery}
     };
 
     // Seed random number generator (run once)
