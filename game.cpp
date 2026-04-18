@@ -173,16 +173,19 @@ void runOneDay(GameState& state) {
 
 bool checkGameOver(const GameState& state) {
     // Zhao Yiwei:
-    // a threshold validation which is intended to check whether the game is over or not
-    // The first approach is realized by implementing several checks on characters' related variables
+    // a threshold validation which is intended to check whether the game is over
+    // 1.by implementing several checks on characters' related variables
     // such as 'alive','hunger','thirst' and 'health'
     if (!isAnyoneAlive(state)) 
         return true;
-    // Another approach involved to check the game status is to have a target day
+    // 2. to have a target day
     // The current campaign target is 15 days and is set by the selected difficulty
     if (state.day > state.targetday)
         return true;
-
+    // 3. If nobody still remains alive in the team, return false 
+    if (state.team == nullptr || state.teamSize <= 0)
+        return false
+    
     return false;
 }
 
