@@ -38,7 +38,7 @@ void displayAllSaves() {
     }
     cout << "===================================" << endl;
 }
-bool saveGame(const GameState &state, int save, const string &customname) {
+bool saveGame(const GameState &state, int save, const string &customName) {
     //for the situation where save is out of range
     if (save < 1 || save > 5) 
         return false;
@@ -52,7 +52,7 @@ bool saveGame(const GameState &state, int save, const string &customname) {
         return false;
     }
     //record the customized name first
-    fout << filename << endl;
+    fout << customName << endl;
 
     //2. start to save game status in sequence
     // 2.1 save the game's basic settings
