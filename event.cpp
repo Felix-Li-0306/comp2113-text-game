@@ -14,7 +14,7 @@ void findFood(GameState& state) {
 // Water supply is damaged
 void waterLeak(GameState& state) {
     std::cout << "Water leaked!\n";
-    state.inventory.water -= 2;
+    state.inventory.water = std::max(0, state.inventory.water - 2);
 }
 
 // A character gets sick and loses health
@@ -22,15 +22,15 @@ void sickness(GameState& state) {
     std::cout << "Someone got sick!\n";
 
     if (state.team != nullptr && state.teamSize > 0) {
-        state.team[0].health -= 20; // reduce health
+        state.team[0].health = std::max(0, state.team[0].health - 20); // reduce health
     }
 }
 
 // Raiders attack and steal resources
 void raiderAttack(GameState& state) {
     std::cout << "Raiders attacked!\n";
-    state.inventory.food -= 1;
-    state.inventory.water -= 1;
+    state.inventory.food = std::max(0, state.inventory.food - 1);
+    state.inventory.water = std::max(0, state.inventory.water - 1);
 }
 
 // Player finds a medkit
@@ -49,7 +49,11 @@ void initEvents() {
     };
 
     // Seed random number generator (run once)
-    srand(time(0));
+    static bool seeded = false;
+    if (!seeded) {
+        srand(time(0));
+        seeded = true;
+    }
 }
 // Select one event based on weight
 Event& getRandomEvent() {
@@ -60,7 +64,9 @@ Event& getRandomEvent() {
     for (auto& e : eventPool) {
         totalWeight += e.weight;
     }
-
+    if (totalWeight == 0) {
+        return eventPool[0]; // fallback
+    }
     if (eventPool.empty() || totalWeight <= 0) {
         std::cerr << "Event pool is not initialized correctly.\n";
         return fallbackEvent;
