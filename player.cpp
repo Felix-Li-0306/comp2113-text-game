@@ -68,7 +68,7 @@ void consumeDailyResources(GameState& state) {
     if (state.inventory.food >= foodNeeded) {
         state.inventory.food -= foodNeeded;
 	}
-    }else {
+    else {
         state.inventory.food = 0; // Food depleted
     }
     
