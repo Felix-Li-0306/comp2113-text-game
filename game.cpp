@@ -284,7 +284,7 @@ void runGame() {
         if (choice == 1 || choice == 2) {
             // Whether choice = 1 or 2, both needed to initialize a new game state
             GameState state{};
-            state.team = nullptr; // or NULL ?
+            state.team = nullptr; 
             state.teamSize = 0; // 0 characters at the start
             state.gameOver = false; // game is not over at the start
             // use a signal to indicate whether the game is ready
@@ -322,6 +322,17 @@ void runGame() {
                 }
             }
             //enter every day loop
+            if (num >= 1 && num <= 5) {
+                if (loadGame(state, num)) {
+                    if (state.team != nullptr) {
+                        ready = true;
+                    } 
+                    else {
+                        cout << "Error: Save file is empty or corrupted (no team data)." << endl;
+                        ready = false; 
+                    }
+                }
+            }
             if (ready) {
                 // Main game loop
                 // Each iteration represents one day in the game
