@@ -21,17 +21,21 @@ void displayAllSaves() {
         string filename = getFileName(i);
         ifstream inf;
         inf.open(filename);
-        if (inf) {
+        if (inf.is_open()) {
             string setName;
-            int day;
+            int day = 0;
             // read in the first line: the name set by player
-            getline(inf, setName);
-            // read in the current day
-            inf >> day; 
-            // show a line with basic information
-            cout << "[" << i << "] " << setName << " Day " << day << endl;
+            // deal with the situation where no saves have been created
+            // attempt to read in the current day
+            if (getline(inf, setName) && (inf >> day)) {
+                // show a line with basic information
+                cout << "[" << i << "] " << setName << " Day " << day << endl;
+            }
+            else {
+                cout << "[" << i << "] ---Empty Save" << " Day " << day << endl;
+            }
             inf.close();
-        } 
+        }
         else {
             cout << "[" << i << "] --- Empty Save ---" << endl;
         }
