@@ -13,12 +13,12 @@ DifficultyConfig getDifficultyConfig(int difficultyChoice) {
         cfg.dayTarget     = 10;
         cfg.eventPressure = 0.55f;
     } else if (difficultyChoice == 3) { // Hard
-        cfg.startFood     = 11;
-        cfg.startWater    = 11;
-        cfg.startMedicine = 1;
+        cfg.startFood     = 8;
+        cfg.startWater    = 8;
+        cfg.startMedicine = 0;
         cfg.startTools    = 0;
-        cfg.dayTarget     = 7;
-        cfg.eventPressure = 0.80f;
+        cfg.dayTarget     = 10;
+        cfg.eventPressure = 0.90f;
     } else {                            // Normal (default)
         cfg.startFood     = 14;
         cfg.startWater    = 14;

@@ -26,6 +26,8 @@ struct GameState {
     int difficulty;
     float eventPressure;
     int exploreCooldown;
+    bool hadEnoughFoodToday;
+    bool hadEnoughWaterToday;
     Inventory inventory;
     Character* team;
     int teamSize;

@@ -64,6 +64,8 @@ void initNewGame(GameState& state) {
     state.targetday = config.dayTarget;
     state.eventPressure = config.eventPressure;
     state.exploreCooldown = 0;
+    state.hadEnoughFoodToday = false;
+    state.hadEnoughWaterToday = false;
 
     // Initialize Inventory：
     state.inventory.food = config.startFood;
@@ -275,6 +277,10 @@ void runGame() {
 
         int choice;
         if (!(cin >> choice)) {
+            if (cin.eof()) {
+                cout << "\nInput closed. Exiting.\n";
+                break;
+            }
             cin.clear(); // clear error state
             cin.ignore(numeric_limits<streamsize>::max(), '\n'); // discard invalid input
             cout << "Invalid input." << endl;
@@ -287,6 +293,8 @@ void runGame() {
             state.team = nullptr; // or NULL ?
             state.teamSize = 0; // 0 characters at the start
             state.gameOver = false; // game is not over at the start
+            state.hadEnoughFoodToday = false;
+            state.hadEnoughWaterToday = false;
             // use a signal to indicate whether the game is ready
             bool ready = false;
             bool returnMenu = false;
@@ -357,21 +365,31 @@ void runGame() {
                             if (!(cin >> number)) {
                                 cin.clear();
                                 cin.ignore(numeric_limits<streamsize>::max(), '\n');
+                                cout << "Invalid input.\n";
                             }
                             else if (number==1 || number==2 || number==3 || number==4 || number==5) {
                                 bool inputName = false;
+                                cin.ignore(numeric_limits<streamsize>::max(), '\n');
                                 while (!inputName) {
                                     cout << "Enter a name for this save:\n(only English characters and space are accepted) " << endl;                            
                                     string saveName;
-                                    if (!(getline(cin,saveName)))
+                                    if (!getline(cin, saveName)) {
+                                        cin.clear();
                                         continue;
+                                    }
                                     //considering players may make mistakes when naming
                                     //hence add a default one
                                     if (saveName.empty()) {
                                         saveName = "Day " + to_string(state.day) + " Save(named with only space or not named)";
                                     }
-                                    saveGame(state, number, saveName);
+                                    inputName = saveGame(state, number, saveName);
                                 }
+                            }
+                            else if (number == 0) {
+                                cout << "Save cancelled.\n";
+                            }
+                            else {
+                                cout << "Invalid save number.\n";
                             }
                         }
                         //return to the main menu
@@ -401,17 +419,8 @@ void runGame() {
                         break;
                     }
 
-                    if (state.exploreCooldown <= 0) {
-                        runExplorationDecision(state); // reserved hook for the exploration module
-                        waitForContinue();
-                    } else {
-                        cout << "Exploration is unavailable today. Cooldown: "
-                            << state.exploreCooldown << " day(s).\n";
-                    }
-
-                    if (state.exploreCooldown > 0) {
-                        state.exploreCooldown--;
-                    }
+                    runExplorationDecision(state); // reserved hook for the exploration module
+                    waitForContinue();
 
                 state.gameOver = checkGameOver(state); // check if the game should end after the day's events
                 }

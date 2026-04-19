@@ -9,9 +9,50 @@ const int DAILY_HUNGER_INCREASE = 15;
 const int DAILY_THIRST_INCREASE = 15;
 const int RESOURCE_CONSUMPTION_REDUCTION = 10; // Reduction in hunger/thirst after consuming resources
 const int STATUS_DAMAGE_THRESHOLD = 100;       // Threshold for hunger/thirst causing damage
-const int STATUS_DAMAGE_AMOUNT = 15;           // Health damage when hunger/thirst exceeds threshold
+const int STATUS_DAMAGE_AMOUNT = 15;           // Base health damage when hunger/thirst exceeds threshold
+const int STATUS_DAMAGE_STEP = 15;             // Extra damage step for severe starvation/dehydration
+const int STATUS_DAMAGE_STEP_AMOUNT = 5;       // Additional damage per step above the threshold
 const int MEDICINE_HEAL_AMOUNT = 25;           // Medicine healing amount
 const int MAX_HEALTH = 100;                    // Maximum health value
+
+static int getDailyStatusIncrease(const GameState& state) {
+    if (state.difficulty == 1) return 14;
+    if (state.difficulty == 3) return 18;
+    return DAILY_HUNGER_INCREASE;
+}
+
+static int getResourceRecoveryAmount(const GameState& state) {
+    if (state.difficulty == 1) return 12;
+    if (state.difficulty == 3) return 7;
+    return RESOURCE_CONSUMPTION_REDUCTION;
+}
+
+static int getStatusDamageThreshold(const GameState& state) {
+    if (state.difficulty == 1) return 105;
+    if (state.difficulty == 3) return 90;
+    return STATUS_DAMAGE_THRESHOLD;
+}
+
+static int getStatusDamageBase(const GameState& state) {
+    if (state.difficulty == 3) return 20;
+    return STATUS_DAMAGE_AMOUNT;
+}
+
+static int getStatusDamageStepAmount(const GameState& state) {
+    if (state.difficulty == 3) return 8;
+    return STATUS_DAMAGE_STEP_AMOUNT;
+}
+
+static int calculateStatusDamage(const GameState& state, int statusValue) {
+    int threshold = getStatusDamageThreshold(state);
+    if (statusValue <= threshold) {
+        return 0;
+    }
+
+    int excess = statusValue - threshold;
+    int extraSteps = (excess - 1) / STATUS_DAMAGE_STEP;
+    return getStatusDamageBase(state) + extraSteps * getStatusDamageStepAmount(state);
+}
 
 // ========== Helper Functions ==========
 
@@ -44,11 +85,19 @@ int calculateAliveCount(const GameState& state) {
  for different characters are needed in the future, this function can be optimized.
 */
 int getDailyFoodConsumption(const GameState& state) {
-    return calculateAliveCount(state);
+    int aliveCount = calculateAliveCount(state);
+    if (state.difficulty == 3) {
+        return aliveCount + 1;
+    }
+    return aliveCount;
 }
 
 int getDailyWaterConsumption(const GameState& state) {
-    return calculateAliveCount(state);
+    int aliveCount = calculateAliveCount(state);
+    if (state.difficulty == 3) {
+        return aliveCount + 1;
+    }
+    return aliveCount;
 }
 
 
@@ -62,9 +111,12 @@ int getDailyWaterConsumption(const GameState& state) {
  */
 void consumeDailyResources(GameState& state) {
     int aliveCount = calculateAliveCount(state);
+    int foodNeeded = getDailyFoodConsumption(state);
+    int waterNeeded = getDailyWaterConsumption(state);
+    state.hadEnoughFoodToday = (state.inventory.food >= aliveCount);
+    state.hadEnoughWaterToday = (state.inventory.water >= aliveCount);
     
     // Consume food
-    int foodNeeded = aliveCount;
     if (state.inventory.food >= foodNeeded) {
         state.inventory.food -= foodNeeded;
 	}
@@ -73,7 +125,6 @@ void consumeDailyResources(GameState& state) {
     }
     
     // Consume water
-    int waterNeeded = aliveCount;
     if (state.inventory.water >= waterNeeded) {
         state.inventory.water -= waterNeeded;
     }
@@ -88,38 +139,31 @@ void consumeDailyResources(GameState& state) {
  * Implemented according to fast-paced version rules
  */
 void updateTeamStatusOneDay(GameState& state) {
-    int aliveCount = calculateAliveCount(state);
-    
-    // Check if there was enough food and water for the day (to decide whether to reduce hunger/thirst)
-    bool hadEnoughFood = (state.inventory.food + aliveCount >= aliveCount); // Simplified check
-    bool hadEnoughWater = (state.inventory.water + aliveCount >= aliveCount);
-    
+    int dailyStatusIncrease = getDailyStatusIncrease(state);
+    int resourceRecoveryAmount = getResourceRecoveryAmount(state);
+
     for (int i = 0; i < state.teamSize; ++i) {
         if (!state.team[i].alive) continue;
         
         // 1. Daily fixed increase in hunger and thirst
-        state.team[i].hunger += DAILY_HUNGER_INCREASE;
-        state.team[i].thirst += DAILY_THIRST_INCREASE;
+        state.team[i].hunger += dailyStatusIncrease;
+        state.team[i].thirst += dailyStatusIncrease;
         
         // 2. If there was enough food for the day, reduce hunger
-        if (hadEnoughFood) {
-            reduceStatus(state.team[i].hunger, RESOURCE_CONSUMPTION_REDUCTION);
+        if (state.hadEnoughFoodToday) {
+            reduceStatus(state.team[i].hunger, resourceRecoveryAmount);
         }
         
         // 3. If there was enough water for the day, reduce thirst
-        if (hadEnoughWater) {
-            reduceStatus(state.team[i].thirst, RESOURCE_CONSUMPTION_REDUCTION);
+        if (state.hadEnoughWaterToday) {
+            reduceStatus(state.team[i].thirst, resourceRecoveryAmount);
         }
         
         // 4. Starvation: Check if hunger exceeds threshold and causes starvation damage
-        if (state.team[i].hunger > STATUS_DAMAGE_THRESHOLD) {
-            state.team[i].health -= STATUS_DAMAGE_AMOUNT;
-        }
+        state.team[i].health -= calculateStatusDamage(state, state.team[i].hunger);
         
         // 5. Dehydration: Check if thirst exceeds threshold and causes dehydration damage
-        if (state.team[i].thirst > STATUS_DAMAGE_THRESHOLD) {
-            state.team[i].health -= STATUS_DAMAGE_AMOUNT;
-        }
+        state.team[i].health -= calculateStatusDamage(state, state.team[i].thirst);
         
         // 6. Health check: if health <= 0, character dies
         if (state.team[i].health <= 0) {

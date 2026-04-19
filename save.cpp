@@ -75,6 +75,7 @@ bool saveGame(const GameState &state, int save, const string &customName) {
     //2.3 save team members' status one by one
     fout << state.teamSize << endl;
     for (int i=0 ; i < state.teamSize ; i++) {
+        fout << state.team[i].name << endl;
         fout << state.team[i].alive << endl;
         fout << state.team[i].hunger << endl;
         fout << state.team[i].thirst << endl;
@@ -93,7 +94,7 @@ bool loadGame(GameState &state, int save) {
         return false;
     string filename = getFileName(save);
     ifstream fin;
-    fin.open("filename");
+    fin.open(filename);
     //same: check if the game can be opened successfully
     if (fin.fail() || !fin) {
         cerr << "Error: Save " << save << "failed to be loaded." << endl;
@@ -129,6 +130,7 @@ bool loadGame(GameState &state, int save) {
 
     state.teamSize = currTeamSize;
     if (state.teamSize > 0) {
+        state.team = new Character[state.teamSize];
         for (int i = 0; i < state.teamSize; ++i) {
             getline(fin, state.team[i].name);
             fin >> state.team[i].alive;
@@ -138,7 +140,12 @@ bool loadGame(GameState &state, int save) {
             // clean "\n" at the end of the line
             fin.ignore();
         }
+    } else {
+        state.team = nullptr;
     }
+    state.gameOver = false;
+    state.hadEnoughFoodToday = false;
+    state.hadEnoughWaterToday = false;
     cout << "The game is loaded successfully!" << endl;
     //3.finally disconnects the file stream from external file
     fin.close();

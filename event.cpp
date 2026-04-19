@@ -52,6 +52,7 @@ void sickness(GameState& state) {
     if (targetIdx != -1) {
         state.team[targetIdx].health -= 20;
         if (state.team[targetIdx].health < 0) state.team[targetIdx].health = 0;
+        if (state.team[targetIdx].health == 0) state.team[targetIdx].alive = false;
         cout << "Disease spreads through the shelter. " << state.team[targetIdx].name << " lost 20 health.\n";
     } else {
         cout << "The air is foul, but no one is left to fall ill.\n";
@@ -112,9 +113,6 @@ Event& getRandomEvent() {
     // Calculate total weight
     for (auto& e : eventPool) {
         totalWeight += e.weight;
-    }
-    if (totalWeight == 0) {
-        return eventPool[0]; // fallback
     }
     if (eventPool.empty() || totalWeight <= 0) {
         std::cerr << "Event pool is not initialized correctly.\n";

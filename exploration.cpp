@@ -64,7 +64,7 @@ static int chooseExplorer(const GameState& state) {
 // Negative: injury (10-25 damage)
 static void applyExplorationResult(GameState& state, int explorerIdx) {
     int r = rand() % 100;
-    int positiveChance, neutralChance, negativeChance;
+    int positiveChance, neutralChance;
     int gainMin = 2, gainMax = 5;      // resource gain range
     int damageMin = 10, damageMax = 25; // damage range
 
@@ -73,22 +73,22 @@ static void applyExplorationResult(GameState& state, int explorerIdx) {
         case 1: // Easy
             positiveChance = 50;
             neutralChance = 30;
-            negativeChance = 20;
             break;
         case 2: // Normal
             positiveChance = 40;
             neutralChance = 30;
-            negativeChance = 30;
             break;
         case 3: // Hard
-            positiveChance = 30;
-            neutralChance = 25;
-            negativeChance = 45;
+            positiveChance = 20;
+            neutralChance = 20;
+            gainMin = 1;
+            gainMax = 3;
+            damageMin = 15;
+            damageMax = 30;
             break;
         default: // fallback to Normal
             positiveChance = 40;
             neutralChance = 30;
-            negativeChance = 30;
             break;
     }
 
@@ -169,9 +169,11 @@ void runExplorationDecision(GameState& state) {
     // Apply a random outcome based on difficulty
     applyExplorationResult(state, explorerIdx);
 
-    // Set cooldown based on difficulty (1 = Easy: 0 days, 2/3 = Normal/Hard: 1 day)
+    // Set cooldown based on difficulty (Easy: 0 days, Normal: 1 day, Hard: 2 days)
     if (state.difficulty == 1) {
         state.exploreCooldown = 0;
+    } else if (state.difficulty == 3) {
+        state.exploreCooldown = 2;
     } else {
         state.exploreCooldown = 1;
     }
