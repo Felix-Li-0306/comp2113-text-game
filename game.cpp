@@ -156,18 +156,79 @@ void printDailyStatus(const GameState& state) {
 }
 
 void runOneDay(GameState& state) {
+    // Check if anyone is alive at the start of the day
     if (!isAnyoneAlive(state)) {
         state.gameOver = true;
         return;
     }
 
-    updateCharactersDaily(state);
+    // ========== Daily Resource Consumption ==========
+    // Consume daily resources (food and water)
+    consumeDailyResources(state);
 
+    // ========== Daily Status Update ==========
+    // Update team status for the day (hunger, thirst, health)
+    updateTeamStatusOneDay(state);
+
+    // ========== Medicine System ==========
+    cout << "\n--------- Medicine System ---------\n";
+
+    bool medicineSystemActive = true;
+
+    while (medicineSystemActive) {
+        // Display current medicine inventory
+        cout << "Current medicine inventory: " << state.inventory.medicine << "\n";
+
+        // Check if medicine inventory is 0
+        if (state.inventory.medicine <= 0) {
+            cout << "No medicine inventory. Exiting medicine system.\n";
+            medicineSystemActive = false;
+            break;
+        }
+
+        // Ask player if they want to use medicine
+        cout << "\nDo you want to use medicine?\n";
+        cout << "1. Yes, use medicine\n";
+        cout << "2. No, continue with other daily activities\n";
+        cout << "Your choice: ";
+
+        int medicineChoice;
+        cin >> medicineChoice;
+
+        if (cin.fail()) {
+            cin.clear();
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+            cout << "Invalid input. Please enter 1 or 2.\n";
+            continue;
+        }
+
+        if (medicineChoice == 1) {
+            // Call the medicine system
+            playerChooseMedicine(state);
+
+            // Check if medicine is used up
+            if (state.inventory.medicine <= 0) {
+                cout << "Medicine inventory is now 0. Exiting medicine system.\n";
+                medicineSystemActive = false;
+            }
+        } else if (medicineChoice == 2) {
+            // Player chooses not to use medicine
+            cout << "Exiting medicine system. Continuing with other daily activities.\n";
+            medicineSystemActive = false;
+        } else {
+            cout << "Invalid choice. Please enter 1 or 2.\n";
+        }
+    }
+
+    cout << "-----------------------------------\n";
+
+    // Check if anyone is still alive after daily updates
     if (!isAnyoneAlive(state)) {
         state.gameOver = true;
         return;
     }
 
+    // Advance to the next day
     state.day++;
 }
 
