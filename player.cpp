@@ -142,44 +142,44 @@ void updateTeamStatusOneDay(GameState& state) {
  */
 void playerChooseMedicine(GameState& state) {
     if (state.inventory.medicine <= 0) {
-        std::cout << "No medicine available.\n";
+        cout << "No medicine available.\n";
         return;
     }
 
-    std::cout << "\nSelect a character to heal:\n";
+    cout << "\nSelect a character to heal:\n";
     for (int i = 0; i < state.teamSize; ++i) {
-        std::cout << i + 1 << ". " << state.team[i].name
+        cout << i + 1 << ". " << state.team[i].name
                   << " (Health: " << state.team[i].health << "/100, "
                   << (state.team[i].alive ? "Alive" : "Dead") << ")\n";
     }
-    std::cout << "0. Cancel (return to medicine menu)\n";
-    std::cout << "Your choice: ";
+    cout << "0. Cancel (return to medicine menu)\n";
+    cout << "Your choice: ";
 
     int choice;
-    std::cin >> choice;
+    cin >> choice;
     
     // Handle invalid input
-    if (std::cin.fail()) {
-        std::cin.clear();
-        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-        std::cout << "Invalid input. Returning to medicine menu.\n";
+    if (cin.fail()) {
+        cin.clear();
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
+        cout << "Invalid input. Returning to medicine menu.\n";
         return;
     }
 
     if (choice == 0) {
-        std::cout << "Cancelled. Returning to medicine menu.\n";
+        cout << "Cancelled. Returning to medicine menu.\n";
         return;
     }
 
     int index = choice - 1;
     if (index < 0 || index >= state.teamSize) {
-        std::cout << "Invalid choice. Returning to medicine menu.\n";
+        cout << "Invalid choice. Returning to medicine menu.\n";
         return;
     }
 
     bool success = useMedicine(state, index);
     if (!success) {
-        std::cout << "Failed to use medicine. Returning to medicine menu.\n";
+        cout << "Failed to use medicine. Returning to medicine menu.\n";
     }
 }
 
@@ -191,25 +191,25 @@ void playerChooseMedicine(GameState& state) {
 bool useMedicine(GameState& state, int characterIndex) {
     // 1. Check if medicine is available
     if (state.inventory.medicine <= 0) {
-        std::cout << "No medicine available in inventory.\n";
+        cout << "No medicine available in inventory.\n";
         return false;
     }
     
     // 2. Validate character index
     if (characterIndex < 0 || characterIndex >= state.teamSize) {
-        std::cout << "Invalid character index.\n";
+        cout << "Invalid character index.\n";
         return false;
     }
     
     // 3. Check if character is alive
     if (!state.team[characterIndex].alive) {
-        std::cout << "Cannot use medicine on a dead character.\n";
+        cout << "Cannot use medicine on a dead character.\n";
         return false;
     }
     
     // 4. Optional: Check if character is already at full health
     if (state.team[characterIndex].health >= MAX_HEALTH) {
-        std::cout << state.team[characterIndex].name << " is already at full health.\n";
+        cout << state.team[characterIndex].name << " is already at full health.\n";
         return false;
     }
     
@@ -226,7 +226,7 @@ bool useMedicine(GameState& state, int characterIndex) {
     state.team[characterIndex].health = newHealth;
     
     // 7. Output the result
-    std::cout << "Used 1 medicine on " << state.team[characterIndex].name 
+    cout << "Used 1 medicine on " << state.team[characterIndex].name 
               << ". Health restored by " << healthRestored 
               << " points. Current health: " << state.team[characterIndex].health 
               << "/100.\n";
