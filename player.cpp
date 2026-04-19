@@ -152,7 +152,7 @@ void playerChooseMedicine(GameState& state) {
                   << " (Health: " << state.team[i].health << "/100, "
                   << (state.team[i].alive ? "Alive" : "Dead") << ")\n";
     }
-    std::cout << "0. Cancel\n";
+    std::cout << "0. Cancel (return to medicine menu)\n";
     std::cout << "Your choice: ";
 
     int choice;
@@ -162,24 +162,24 @@ void playerChooseMedicine(GameState& state) {
     if (std::cin.fail()) {
         std::cin.clear();
         std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-        std::cout << "Invalid input. Operation cancelled.\n";
+        std::cout << "Invalid input. Returning to medicine menu.\n";
         return;
     }
 
     if (choice == 0) {
-        std::cout << "Cancelled.\n";
+        std::cout << "Cancelled. Returning to medicine menu.\n";
         return;
     }
 
     int index = choice - 1;
     if (index < 0 || index >= state.teamSize) {
-        std::cout << "Invalid choice.\n";
+        std::cout << "Invalid choice. Returning to medicine menu.\n";
         return;
     }
 
     bool success = useMedicine(state, index);
     if (!success) {
-        std::cout << "Failed to use medicine.\n";
+        std::cout << "Failed to use medicine. Returning to medicine menu.\n";
     }
 }
 
