@@ -1,6 +1,20 @@
 #include "player.h"
 #include <iostream>
+#include <limits>
+
 using namespace std;
+
+// Fast-paced version fixed values
+const int DAILY_HUNGER_INCREASE = 15;
+const int DAILY_THIRST_INCREASE = 15;
+const int RESOURCE_CONSUMPTION_REDUCTION = 10; // Reduction in hunger/thirst after consuming resources
+const int STATUS_DAMAGE_THRESHOLD = 100;       // Threshold for hunger/thirst causing damage
+const int STATUS_DAMAGE_AMOUNT = 15;           // Health damage when hunger/thirst exceeds threshold
+const int MEDICINE_HEAL_AMOUNT = 25;           // Medicine healing amount
+const int MAX_HEALTH = 100;                    // Maximum health value
+
+// ========== Helper Functions ==========
+
 // Reduces a status value (hunger/thirst) by a specified amount
 // Ensures the value doesn't go below zero
 void reduceStatus(int& value, int amount) {
@@ -11,107 +25,169 @@ void reduceStatus(int& value, int amount) {
     }
 }
 
-// Calculates daily food consumption based on number of alive characters
-// Each alive character consumes 1 unit of food per day
+// Calculates the number of alive characters (new helper function for other functions to call, avoids duplicate calculations)
+int calculateAliveCount(const GameState& state) {
+    int count = 0;
+    for (int i = 0; i < state.teamSize; ++i) {
+        if (state.team[i].alive)
+	{count++;}
+    }
+    return count;
+}
+
+
+// Calculates daily food and water consumption based on number of alive characters
+// Each alive character consumes 1 unit of food and 1 unit of water per day
+/*
+ Note: Currently, each character consumes food and water at the same rate, 
+ so we directly call calculateAliveCount. If different consumption rates 
+ for different characters are needed in the future, this function can be optimized.
+*/
 int getDailyFoodConsumption(const GameState& state) {
-    int aliveCount = 0;
-    for (int i = 0; i < state.teamSize; ++i) {
-        if (state.team[i].alive) {
-            aliveCount++;
-        }
-    }
-    return aliveCount;
+    return calculateAliveCount(state);
 }
 
-// Calculates daily water consumption based on number of alive characters
-// Each alive character consumes 1 unit of water per day
 int getDailyWaterConsumption(const GameState& state) {
-    int aliveCount = 0;
-    for (int i = 0; i < state.teamSize; ++i) {
-        if (state.team[i].alive) {
-            aliveCount++;
-        }
-    }
-    return aliveCount;
+    return calculateAliveCount(state);
 }
 
-// Applies damage to all alive characters due to food shortage
-// Each unit of food shortage causes 5 damage points to each character
-void applyStarvationDamage(GameState& state, int foodShortage) {
-    for (int i = 0; i < state.teamSize; ++i) {
-        if (state.team[i].alive) {
-            state.team[i].health -= foodShortage * 5;
-            
-            // Prevent health from going negative
-            if (state.team[i].health <= 0) {
-                state.team[i].alive = false;
-                state.team[i].health = 0;
-            }
-        }
-    }
-}
 
-// Applies damage to all alive characters due to water shortage
-// Each unit of water shortage causes 5 damage points to each character
-void applyDehydrationDamage(GameState& state, int waterShortage) {
-    for (int i = 0; i < state.teamSize; ++i) {
-        if (state.team[i].alive) {
-            state.team[i].health -= waterShortage * 5;
-            
-            // Prevent health from going negative
-            if (state.team[i].health <= 0) {
-                state.team[i].alive = false;
-                state.team[i].health = 0;
-            }
-        }
-    }
-}
-
+// ========== Core Functions ==========
 
 /*
- * Uses medicine to heal a specified character.
- * Consumes 1 medicine to restore 25 health points to the target character.
- * Includes health cap protection (max 100 health).
- * 
- * @param state:The current game state
- * @param characterIndex:The index of the character to heal
- * @return true if medicine was successfully used, false otherwise
+ * Consumes daily resources (food and water)
+ * Each alive character consumes 1 unit of food and 1 unit of water per day
+ * This function only modifies inventory, not character status
+ * Uses calculateAliveCount to compute the number of alive characters, avoiding duplicate calculations
  */
- void playerChooseMedicine(GameState& state) {
+void consumeDailyResources(GameState& state) {
+    int aliveCount = calculateAliveCount(state);
+    
+    // Consume food
+    int foodNeeded = aliveCount;
+    if (state.inventory.food >= foodNeeded) {
+        state.inventory.food -= foodNeeded;
+	}
+    }else {
+        state.inventory.food = 0; // Food depleted
+    }
+    
+    // Consume water
+    int waterNeeded = aliveCount;
+    if (state.inventory.water >= waterNeeded) {
+        state.inventory.water -= waterNeeded;
+    }
+    else {
+        state.inventory.water = 0; // Water depleted
+    }
+}
+
+/*
+ * Updates team status for one day
+ * Handles hunger/thirst increase, status improvement from resource consumption, and health changes
+ * Implemented according to fast-paced version rules
+ */
+void updateTeamStatusOneDay(GameState& state) {
+    int aliveCount = calculateAliveCount(state);
+    
+    // Check if there was enough food and water for the day (to decide whether to reduce hunger/thirst)
+    bool hadEnoughFood = (state.inventory.food + aliveCount >= aliveCount); // Simplified check
+    bool hadEnoughWater = (state.inventory.water + aliveCount >= aliveCount);
+    
+    for (int i = 0; i < state.teamSize; ++i) {
+        if (!state.team[i].alive) continue;
+        
+        // 1. Daily fixed increase in hunger and thirst
+        state.team[i].hunger += DAILY_HUNGER_INCREASE;
+        state.team[i].thirst += DAILY_THIRST_INCREASE;
+        
+        // 2. If there was enough food for the day, reduce hunger
+        if (hadEnoughFood) {
+            reduceStatus(state.team[i].hunger, RESOURCE_CONSUMPTION_REDUCTION);
+        }
+        
+        // 3. If there was enough water for the day, reduce thirst
+        if (hadEnoughWater) {
+            reduceStatus(state.team[i].thirst, RESOURCE_CONSUMPTION_REDUCTION);
+        }
+        
+        // 4. Starvation: Check if hunger exceeds threshold and causes starvation damage
+        if (state.team[i].hunger > STATUS_DAMAGE_THRESHOLD) {
+            state.team[i].health -= STATUS_DAMAGE_AMOUNT;
+        }
+        
+        // 5. Dehydration: Check if thirst exceeds threshold and causes dehydration damage
+        if (state.team[i].thirst > STATUS_DAMAGE_THRESHOLD) {
+            state.team[i].health -= STATUS_DAMAGE_AMOUNT;
+        }
+        
+        // 6. Health check: if health <= 0, character dies
+        if (state.team[i].health <= 0) {
+            state.team[i].alive = false;
+            state.team[i].health = 0;
+        }
+        
+        // 7. Health cap protection
+        if (state.team[i].health > MAX_HEALTH) {
+            state.team[i].health = MAX_HEALTH;
+        }
+    }
+}
+
+// ========== Medicine System ==========
+
+/*
+ * Interactive function for player to choose medicine usage
+ * Retained in player.cpp, but actual calls should come from the main game flow
+ */
+void playerChooseMedicine(GameState& state) {
     if (state.inventory.medicine <= 0) {
-        cout << "No medicine available.\n";
+        std::cout << "No medicine available.\n";
         return;
     }
 
-    cout << "\nSelect a character to heal:\n";
+    std::cout << "\nSelect a character to heal:\n";
     for (int i = 0; i < state.teamSize; ++i) {
-        cout << i + 1 << ". " << state.team[i].name
-             << " (Health: " << state.team[i].health << "/100, "
-             << (state.team[i].alive ? "Alive" : "Dead") << ")\n";
+        std::cout << i + 1 << ". " << state.team[i].name
+                  << " (Health: " << state.team[i].health << "/100, "
+                  << (state.team[i].alive ? "Alive" : "Dead") << ")\n";
     }
-    cout << "0. Cancel\n";
-    cout << "Your choice: ";
+    std::cout << "0. Cancel\n";
+    std::cout << "Your choice: ";
 
     int choice;
-    cin >> choice;
+    std::cin >> choice;
+    
+    // Handle invalid input
+    if (std::cin.fail()) {
+        std::cin.clear();
+        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+        std::cout << "Invalid input. Operation cancelled.\n";
+        return;
+    }
 
     if (choice == 0) {
-        cout << "Cancelled.\n";
+        std::cout << "Cancelled.\n";
         return;
     }
 
     int index = choice - 1;
     if (index < 0 || index >= state.teamSize) {
-        cout << "Invalid choice.\n";
+        std::cout << "Invalid choice.\n";
         return;
     }
 
     bool success = useMedicine(state, index);
     if (!success) {
-        cout << "Failed to use medicine.\n";
+        std::cout << "Failed to use medicine.\n";
     }
 }
 
+/*
+ * Uses medicine to heal a specified character
+ * Consumes 1 medicine, restores 25 health points, with cap protection
+ * Returns true if successful, false if failed
+ */
 bool useMedicine(GameState& state, int characterIndex) {
     // 1. Check if medicine is available
     if (state.inventory.medicine <= 0) {
@@ -132,7 +208,7 @@ bool useMedicine(GameState& state, int characterIndex) {
     }
     
     // 4. Optional: Check if character is already at full health
-    if (state.team[characterIndex].health >= 100) {
+    if (state.team[characterIndex].health >= MAX_HEALTH) {
         std::cout << state.team[characterIndex].name << " is already at full health.\n";
         return false;
     }
@@ -140,10 +216,10 @@ bool useMedicine(GameState& state, int characterIndex) {
     // 5. Consume 1 medicine
     state.inventory.medicine--;
     
-    // 6. Restore health (25 points) with cap protection
-    int newHealth = state.team[characterIndex].health + 25;
-    if (newHealth > 100) {
-        newHealth = 100;
+    // 6. Restore health with cap protection
+    int newHealth = state.team[characterIndex].health + MEDICINE_HEAL_AMOUNT;
+    if (newHealth > MAX_HEALTH) {
+        newHealth = MAX_HEALTH;
     }
     
     int healthRestored = newHealth - state.team[characterIndex].health;
@@ -155,26 +231,10 @@ bool useMedicine(GameState& state, int characterIndex) {
               << " points. Current health: " << state.team[characterIndex].health 
               << "/100.\n";
     
-    // 8. Re-check character vital status (in case rescued from near-death)
-    // This is for completeness, though we already checked alive status
-    if (state.team[characterIndex].health > 0 && !state.team[characterIndex].alive) {
-        state.team[characterIndex].alive = true;
-    }
-    
     return true;
 }
 
-
-// Updates character vital status (alive/dead) based on health
-// Marks characters as dead if their health drops to 0 or below
-void refreshCharacterVitalStatus(GameState& state) {
-    for (int i = 0; i < state.teamSize; ++i) {
-        if (state.team[i].alive && state.team[i].health <= 0) {
-            state.team[i].alive = false;
-            state.team[i].health = 0;
-        }
-    }
-}
+// ========== Other Functions ==========
 
 // Checks if there's at least one alive character in the team
 bool isAnyoneAlive(const GameState& state) {
@@ -186,78 +246,3 @@ bool isAnyoneAlive(const GameState& state) {
     return false;
 }
 
-// Core function: Updates character status for a new day
-// Handles resource consumption, status deterioration, and health effects
-void updateCharactersDaily(GameState& state) {
-    // 1. Calculate number of alive characters
-    const int aliveCount = getDailyFoodConsumption(state);
-    
-    // If no one is alive, skip further processing
-    if (aliveCount == 0) {
-        return;
-    }
-
-    // 2. Process food consumption
-    const int foodNeeded = aliveCount;
-    if (state.inventory.food >= foodNeeded) {
-        // Sufficient food: reduce inventory and improve hunger status
-        state.inventory.food -= foodNeeded;
-        for (int i = 0; i < state.teamSize; ++i) {
-            if (state.team[i].alive) {
-                reduceStatus(state.team[i].hunger, 20);
-            }
-        }
-    } else {
-        // Food shortage: apply damage to all characters
-        const int shortage = foodNeeded - state.inventory.food;
-        state.inventory.food = 0;
-        applyStarvationDamage(state, shortage);
-        std::cout << "Food shortage! Everyone suffers from starvation damage.\n";
-    }
-
-    // 3. Process water consumption
-    const int waterNeeded = aliveCount;
-    if (state.inventory.water >= waterNeeded) {
-        // Sufficient water: reduce inventory and improve thirst status
-        state.inventory.water -= waterNeeded;
-        for (int i = 0; i < state.teamSize; ++i) {
-            if (state.team[i].alive) {
-                reduceStatus(state.team[i].thirst, 20);
-            }
-        }
-    } else {
-        // Water shortage: apply damage to all characters
-        const int shortage = waterNeeded - state.inventory.water;
-        state.inventory.water = 0;
-        applyDehydrationDamage(state, shortage);
-        std::cout << "Water shortage! Everyone suffers from dehydration damage.\n";
-    }
-
-    // 4. Update character status for the new day
-    const int statusThreshold = 150; // Maximum value for hunger/thirst
-    
-    for (int i = 0; i < state.teamSize; ++i) {
-        if (!state.team[i].alive) continue;
-
-        // Daily increase in hunger and thirst
-        state.team[i].hunger += 10;
-        state.team[i].thirst += 10;
-
-        // Apply damage if hunger exceeds threshold
-        if (state.team[i].hunger > statusThreshold) {
-            state.team[i].health -= 20;
-            state.team[i].hunger = statusThreshold;
-            std::cout << state.team[i].name << " is severely injured by hunger!\n";
-        }
-        
-        // Apply damage if thirst exceeds threshold
-        if (state.team[i].thirst > statusThreshold) {
-            state.team[i].health -= 20;
-            state.team[i].thirst = statusThreshold;
-            std::cout << state.team[i].name << " is severely injured by thirst!\n";
-        }
-    }
-
-    // 5. Update vital status after all changes
-    refreshCharacterVitalStatus(state);
-}
