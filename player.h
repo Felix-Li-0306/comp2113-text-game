@@ -3,30 +3,67 @@
 
 #include "game.h"
 
-void reduceStatus(int& value, int amount);
+// ========== Core Character System Functions ==========
 
-//Update the status of all surviving characters daily (hunger, thirst, health) and apply the effects of resource consumption
-void updateCharactersDaily(GameState& state);
+/*
+  Consumes daily resources (food and water)
+  Each alive character consumes 1 unit of food and 1 unit of water per day
+  This function only modifies inventory, not character status
+ */
+void consumeDailyResources(GameState& state);
 
-//Calculate the daily consumption of food and water for currently alive characters
-int getDailyFoodConsumption(const GameState& state);
-int getDailyWaterConsumption(const GameState& state);
+/*
+  Updates team status for one day
+  Handles hunger/thirst increase, status improvement from resource consumption, and health changes
+  Implemented according to fast-paced version rules
+ */
+void updateTeamStatusOneDay(GameState& state);
 
-//Apply damage to characters due to food/water shortage
-void applyStarvationDamage(GameState& state, int foodShortage);
-void applyDehydrationDamage(GameState& state, int waterShortage);
+// ========== Health and Status Functions ==========
 
-//Check and update character life status
-void refreshCharacterVitalStatus(GameState& state);
+/*
+  Uses medicine to heal a specified character
+  Consumes 1 medicine, restores 25 health points, with cap protection
+  Returns true if successful, false if failed
+ */
+bool useMedicine(GameState& state, int characterIndex);
 
-//Check if there are any surviving characters
-bool isAnyoneAlive(const GameState& state);
-
-//Choose by the player who to give the medicine to, and call useMedicine if valid
+/*
+  Interactive function for player to choose medicine usage
+  Allows player to select which character to heal
+ */
 void playerChooseMedicine(GameState& state);
 
-// Use medicine: consume 1 medicine to restore 25 health points to the specified character
-// Returns true if used successfully, false if failed (insufficient medicine or invalid character)
-bool useMedicine(GameState& state, int characterIndex);
+// ========== Utility Functions ==========
+
+/*
+  Checks if there's at least one alive character in the team
+  Used for game over condition checking
+ */
+bool isAnyoneAlive(const GameState& state);
+
+/*
+  Calculates daily food consumption based on number of alive characters
+  Each alive character consumes 1 unit of food per day
+ */
+int getDailyFoodConsumption(const GameState& state);
+
+/*
+  Calculates daily water consumption based on number of alive characters
+  Each alive character consumes 1 unit of water per day
+ */
+int getDailyWaterConsumption(const GameState& state);
+
+/*
+  Calculates the number of alive characters
+  Helper function to avoid duplicate calculations
+ */
+int calculateAliveCount(const GameState& state);
+
+/*
+  Reduces a status value (hunger/thirst) by a specified amount
+  Ensures the value doesn't go below zero
+ */
+void reduceStatus(int& value, int amount);
 
 #endif
