@@ -29,10 +29,10 @@ void displayAllSaves() {
             // attempt to read in the current day
             if (getline(inf, setName) && (inf >> day)) {
                 // show a line with basic information
-                cout << "[" << i << "] " << setName << " Day " << day << endl;
+                cout << "[" << i << "] " << setName << endl;
             }
             else {
-                cout << "[" << i << "] ---Empty Save" << " Day " << day << endl;
+                cout << "[" << i << "] --- Empty Save ---" << endl;
             }
             inf.close();
         }
