@@ -317,9 +317,15 @@ void runGame() {
                 }
                 else if (num==1 || num==2 || num==3 || num==4 || num==5) {
                     if (loadGame(state, num)) {
-                        ready = true;
-                    }
-                }
+                    	if (state.team != nullptr) {
+                        	ready = true;
+                    	} 
+                    	else {
+                        	cout << "Error: Save file is empty or corrupted (no team data)." << endl;
+                        	ready = false; 
+                    	}
+		    }
+		}
                 else if (num != 0) {
                     cout << "Invalid input number!" << endl;
                 }
@@ -329,18 +335,8 @@ void runGame() {
                     continue;
                 }
             }
+
             //enter every day loop
-            if (num >= 1 && num <= 5) {
-                if (loadGame(state, num)) {
-                    if (state.team != nullptr) {
-                        ready = true;
-                    } 
-                    else {
-                        cout << "Error: Save file is empty or corrupted (no team data)." << endl;
-                        ready = false; 
-                    }
-                }
-            }
             if (ready) {
                 // Main game loop
                 // Each iteration represents one day in the game
