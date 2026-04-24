@@ -92,6 +92,22 @@ void toolBreak(GameState& state) {
         cout << "The shelter's structure groaned, but you have no tools left to break.\n";
     }
 }
+// Hidden Ending 1 ———— digitalization of human being
+void findAICore(GameState& state) {
+    if (state.getAICore) {
+        // in case it happens again
+        cout << "You find a broken server, but nothing useful remains. Gain some wires.\n";
+        state.inventory.tools += 3;
+        return;
+    }
+
+    cout << "\n[!!] You stumble upon a buried 'Server Room'.\n";
+    cout << "In the center, a computer glows faintly. Inside: a damaged AI core.\n";
+    cout << "A faint text scrolls on a cracked screen: 'I am still here. Repair me...'\n";
+    cout << "You decide to bring it back to the shelter. This could be the key to everything.\n";
+    state.getAICore = true;
+    state.aiRepairProgress = 0;
+}
 // Initialize all events and assign weights
 void initEvents() {
     eventPool = {
@@ -103,6 +119,7 @@ void initEvents() {
         {"Water Leak", 10, waterLeak},
         {"Tool Break", 10, toolBreak},
         {"Minor Recovery", 15, minorRecovery}
+        {"AI Repair", 5, findAICore}
     };
 }
 // Select one event based on weight
