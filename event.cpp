@@ -93,20 +93,10 @@ void toolBreak(GameState& state) {
     }
 }
 // Hidden Ending 1 ———— digitalization of human being
-void findAICore(GameState& state) {
-    if (state.getAICore) {
-        // in case it happens again
-        cout << "You find a broken server, but nothing useful remains. Gain some wires.\n";
-        state.inventory.tools += 3;
-        return;
-    }
-
-    cout << "\n[!!] You stumble upon a buried 'Server Room'.\n";
-    cout << "In the center, a computer glows faintly. Inside: a damaged AI core.\n";
-    cout << "A faint text scrolls on a cracked screen: 'I am still here. Repair me...'\n";
-    cout << "You decide to bring it back to the shelter. This could be the key to everything.\n";
-    state.getAICore = true;
-    state.aiRepairProgress = 0;
+void findAIAgent(GameState& state) {
+    cout << "You find a powerful AI agent!" << endl;
+    cout << "You decide to bring it back to the shelter. " << endl;
+    cout << "This may be the key to everything.\n";
 }
 // Initialize all events and assign weights
 void initEvents() {
@@ -118,8 +108,8 @@ void initEvents() {
         {"Raiders", 20, raiderAttack},
         {"Water Leak", 10, waterLeak},
         {"Tool Break", 10, toolBreak},
-        {"Minor Recovery", 15, minorRecovery}
-        {"AI Repair", 5, findAICore}
+        {"Minor Recovery", 15, minorRecovery},
+        {"findAIAgent", 2, findAIAgent},
     };
 }
 // Select one event based on weight
