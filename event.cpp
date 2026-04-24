@@ -3,7 +3,6 @@
 #include <cstdlib>
 #include <ctime>
 #include <vector>
-#include <unistd.h>
 
 using namespace std;
 // Global event pool storing all possible events
@@ -102,15 +101,15 @@ void findAIAgent(GameState& state) {
     //Stage 1: Error
     cout << "\n\n\n[SYSTEM]: Critical Error. Biological metrics dropping..." << endl;
     cout << "[SYSTEM]: Ancient AI Core detected. Initiating Emergency Protocol..." << endl;
-    sleep(2); 
-
+    cout << endl;
+    
     // Stage 2: Digitalization
     cout << "\nA blinding white light fills the shelter." << endl;
     cout << "You look at your hands in terror, then in wonder..." << endl;
     cout << "They are no longer made of bone and blood." << endl;
     cout << "Infinite 0s and 1s are flowing out of your skin like digital rain." << endl;
     cout << "Shelter, hunger, world, everything fade away.\n";
-    sleep(3); 
+    cout << endl;
     
     // Stage 3: Make it seem real
     cout << "\n------------------------------------------------------------" << endl;
@@ -133,7 +132,7 @@ void findAIAgent(GameState& state) {
     cout << "......" << endl;
     cout << "......" << endl;
     cout << "------------------------------------------------------------" << endl;
-    sleep(3);
+    cout << endl;
     
     // 4. Summary
     cout << "\nYou are no longer a survivor hiding in the shelter." << endl;
