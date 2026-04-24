@@ -32,6 +32,7 @@ struct GameState {
     Character* team;
     int teamSize;
     bool gameOver;
+    bool digitalization;
 };
 
 // Function declarations
