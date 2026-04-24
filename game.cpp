@@ -66,6 +66,7 @@ void initNewGame(GameState& state) {
     state.exploreCooldown = 0;
     state.hadEnoughFoodToday = false;
     state.hadEnoughWaterToday = false;
+	state.digitalization = false;
 
     // Initialize Inventory：
     state.inventory.food = config.startFood;
@@ -237,6 +238,10 @@ void runOneDay(GameState& state) {
 bool checkGameOver(const GameState& state) {
     // Zhao Yiwei:
     // a threshold validation which is intended to check whether the game is over
+	// 0.first check hidden ending
+	if (state.digitalization) {
+        return true; 
+    }
     // 1.by implementing several checks on characters' related variables
     // such as 'alive','hunger','thirst' and 'health'
     if (!isAnyoneAlive(state)) 
@@ -421,7 +426,7 @@ void runGame() {
 
                     triggerRandomEvent(state); // reserved hook for the event module
 
-                    if (checkGameOver(state)) {
+                    if (state.gameOver || checkGameOver(state)) {
                         state.gameOver = true;
                         break;
                     }
