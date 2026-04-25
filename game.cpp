@@ -66,7 +66,9 @@ void initNewGame(GameState& state) {
     state.exploreCooldown = 0;
     state.hadEnoughFoodToday = false;
     state.hadEnoughWaterToday = false;
+	//hidden endings' signals 
 	state.digitalization = false;
+	state.metaAwakening = false;
 
     // Initialize Inventory：
     state.inventory.food = config.startFood;
@@ -238,8 +240,12 @@ void runOneDay(GameState& state) {
 bool checkGameOver(const GameState& state) {
     // Zhao Yiwei:
     // a threshold validation which is intended to check whether the game is over
-	// 0.first check hidden ending
+	// 0.1 first check hidden ending---digitalization
 	if (state.digitalization) {
+        return true; 
+    }
+	// 0.2 check hidden ending---metaAwakening
+	if (state.metaAwakening) {
         return true; 
     }
     // 1.by implementing several checks on characters' related variables
