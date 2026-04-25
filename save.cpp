@@ -66,6 +66,7 @@ bool saveGame(const GameState &state, int save, const string &customName) {
     fout << state.eventPressure << endl;
     fout << state.exploreCooldown << endl;
     fout << state.digitalization << endl;
+    fout << state.metaAwakening << endl;
 
     // 2.2 save Inventory status
     fout << state.inventory.food << endl;
@@ -112,6 +113,7 @@ bool loadGame(GameState &state, int save) {
     fin >> state.eventPressure;
     fin >> state.exploreCooldown;
     fin >> state.digitalization;
+    fin >> state.metaAwakening;
 
     //2. load inventory information 
     fin >> state.inventory.food;
