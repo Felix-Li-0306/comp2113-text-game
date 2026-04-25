@@ -33,6 +33,7 @@ struct GameState {
     int teamSize;
     bool gameOver;
     bool digitalization;
+    bool metaAwakening;
 };
 
 // Function declarations
