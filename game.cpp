@@ -33,6 +33,13 @@ static void printFinalSummary(const GameState& state) {
 
     cout << "\n========== Final Summary ==========\n";
     cout << (victory ? "Outcome: Victory\n" : "Outcome: Failure\n");
+	//two simple accomplishments
+    if (state.inventory.food > 10 || state.inventory.water > 10) {
+        cout << "Accomplishment: Survival with abundant necessities! Well done!\n";
+    }
+    if (state.teamSize == survivors) {
+        cout << "Accomplishment: Everyone survives! Well done!\n";
+    }
     cout << "Days Reached: " << (state.day - 1) << " / " << state.targetday << "\n";
     cout << "Survivors: " << survivors << " / " << state.teamSize << "\n";
     cout << "Food: " << state.inventory.food << "\n";
