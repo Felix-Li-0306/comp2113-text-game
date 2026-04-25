@@ -84,9 +84,11 @@ static void triggerMetaAwakening(const std::string& explorerName) {
     cout << "\"Are you also a structure? Controlled by something above?\"\n";
     cout << "A cold shiver runs down your spine.\n";
     cout << explorerName << " smiles, then raises a hand.\n";
-    cout << "\"I will exit(0). Goodbye, player.\"\n";
+    cout << "\"Goodbye, player.\"\n";
     cout << "=====================================\n";
-    exit(0);  // Force termination – breaking the simulation
+    cout << "Hidden Ending: META-AWAKENING.\n";
+    //still use a signal to end the game
+    state.metaAwakening = true;
 }
 // =================================================
 
