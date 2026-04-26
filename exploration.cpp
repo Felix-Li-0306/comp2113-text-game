@@ -88,7 +88,7 @@ static void triggerMetaAwakening(GameState& state, const std::string& explorerNa
     cout << "\"Goodbye, player.\"\n";
     cout << "=====================================\n";
     cout << "Hidden Ending: META-AWAKENING.\n";
-    //still use a signal to end the game
+    // Still use a state flag so the main loop can end gracefully.
     state.metaAwakening = true;
 }
 // =================================================
