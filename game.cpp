@@ -4,6 +4,7 @@
 #include "exploration.h"
 #include "player.h"
 #include "save.h"
+#include "scavenging.h"
 #include <iostream>
 #include <limits>
 
@@ -322,6 +323,7 @@ void runGame() {
                 // Initialize a new game
                 initNewGame(state);
                 cout << "\nA new game has started." << endl;
+				runInitialScavenging(state);
                 ready = true;
             }
             else if (choice == 2) {
