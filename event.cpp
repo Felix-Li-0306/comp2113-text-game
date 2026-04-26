@@ -28,17 +28,44 @@ namespace {
 }
 
 // Player finds extra food
+// [CHANGED] findFood: resource gain now scales with difficulty.
+// Hard gets a larger haul to support the high-risk-high-reward design.
 void findFood(GameState& state) {
-    int gained = 2 + (rand() % 4); // Randomly give player 2-5 units of food
+    int gained;
+    if (state.difficulty == 3) {
+        // [NEW] Hard: 3-7 food, larger cache to reward surviving a positive event
+        gained = 3 + (rand() % 5);
+        cout << "You found a large emergency cache! Gained " << gained << " food.\n";
+    } else if (state.difficulty == 1) {
+        // [NEW] Easy: 1-3 food, small but reliable
+        gained = 1 + (rand() % 3);
+        cout << "You found a small stash. Gained " << gained << " food.\n";
+    } else {
+        // [UNCHANGED] Normal: 2-5 food, original logic
+        gained = 2 + (rand() % 4);
+        cout << "You found a hidden stash! Gained " << gained << " food.\n";
+    }
     state.inventory.food += gained;
-    cout << "You found a hidden stash! Gained " << gained << " food.\n";
 }
 
 // Player finds extra water
+// [CHANGED] findWater: same difficulty-scaling pattern as findFood.
 void findWater(GameState& state) {
-    int gained = 2 + (rand() % 4);
-    state.inventory.water += gained;
-    cout << "You found clean bottled water! Gained " << gained << " water.\n";
+    int gained;
+    if (state.difficulty == 3) {
+        // [NEW] Hard: 3-7 water, larger cache to reward surviving a positive event
+        gained = 3 + (rand() % 5);
+        cout << "You found a cistern of clean water! Gained " << gained << " food.\n";
+    } else if (state.difficulty == 1) {
+        // [NEW] Easy: 1-3 water, small but reliable
+        gained = 1 + (rand() % 3);
+        cout << "You found some bottled water. Gained " << gained << " food.\n";
+    } else {
+        // [UNCHANGED] Normal: 2-5 water, original logic
+        gained = 2 + (rand() % 4);
+        cout << "You found clean bottled water! Gained " << gained << " food.\n";
+    }
+    state.inventory.food += gained;
 }
 
 // Water supply is damaged
