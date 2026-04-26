@@ -70,7 +70,7 @@ void findWater(GameState& state) {
 
 // Water supply is damaged
 void waterLeak(GameState& state) {
-    int lostWater = loseResource(state.inventory.water, 2);
+    int lostWater = loseResource(state.inventory.water, 3);
     cout << "A pipe broke! Lost " << lostWater << " water.\n";
 }
 
@@ -95,22 +95,25 @@ void minorRecovery(GameState& state) {
         cout << "A moment of peace allows " << state.team[targetIdx].name << " to rest. Recovered 15 health.\n";
     }
 }
+
 // Raiders attack and steal resources
-void raiderAttack(GameState& state) {
+void raiderAttack(GameState& state) {   // [CHANGED] Increase the raider's damage to boost the willingness to use tools
     if (state.inventory.tools > 0) {
-        state.inventory.tools -= 1;
-        cout << "Raiders tried to break in! You used 1 tool to barricade the door and drive them off.\n";
+        state.inventory.tools -= 2;
+        cout << "Raiders tried to break in! You used 2 tool to barricade the door and drive them off.\n";
     } else {
-        int fLoss = loseResource(state.inventory.food, 2);
-        int wLoss = loseResource(state.inventory.water, 2);
+        int fLoss = loseResource(state.inventory.food, 4); 
+        int wLoss = loseResource(state.inventory.water, 3);
         cout << "Raiders raided the shelter! You lost " << fLoss << " food and " << wLoss << " water.\n";
     }
 }
+
 // Player finds a medkit
 void findMedkit(GameState& state) {
     state.inventory.medicine += 1;
     cout << "Lucky! You found a pristine medkit.\n";
 }
+
 // Player's tool break
 void toolBreak(GameState& state) {
     if (state.inventory.tools > 0) {
@@ -120,6 +123,7 @@ void toolBreak(GameState& state) {
         cout << "The shelter's structure groaned, but you have no tools left to break.\n";
     }
 }
+
 // Hidden Ending 1 ———— digitalization of human being
 void findAIAgent(GameState& state) {
     // Stage 0: Curiosity
@@ -177,9 +181,9 @@ void initEvents() {
         {"Find Food", 20, findFood},
         {"Find Water", 20, findWater},
         {"Find Medkit", 10, findMedkit},
-        {"Sickness", 15, sickness},
-        {"Raiders", 20, raiderAttack},
-        {"Water Leak", 10, waterLeak},
+        {"Sickness", 20, sickness},
+        {"Raiders", 30, raiderAttack},
+        {"Water Leak", 15, waterLeak},
         {"Tool Break", 10, toolBreak},
         {"Minor Recovery", 15, minorRecovery},
         {"findAIAgent", 2, findAIAgent},
@@ -213,7 +217,21 @@ Event& getRandomEvent() {
     // Fallback (should not happen)
     return eventPool[0];
 }
+
+// [NEW] isNegativeEvent: helper to identify events that harm the player.
+// Used by triggerRandomEvent to decide whether to offer tool mitigation.
+static bool isNegativeEvent(const Event& e) {
+    return (e.name == "Sickness"   ||
+            e.name == "Raiders"    ||
+            e.name == "Water Leak" );
+}
+
 // Trigger a random event with a fixed probability
+/* [CHANGED] triggerRandomEvent: added tools mitigation block for negative events.
+ When a negative event fires AND player has tools, they are offered a chance
+ to spend 1 tool to reduce damage by ~50% (10% chance to fully negate the event).
+ Non-negative events and the no-tool case flow through unchanged.
+*/
 void triggerRandomEvent(GameState& state) {
     if (eventPool.empty()) {
         std::cerr << "Event pool is empty. Skipping random event.\n";
@@ -232,8 +250,75 @@ void triggerRandomEvent(GameState& state) {
 
         std::cout << "\n[Event] " << e.name << "\n";
 
-        // Apply event effect to game state
-        e.effect(state);
+        // ============================================================
+        // [NEW] Tools mitigation block — only for negative events
+        if (isNegativeEvent(e) && state.inventory.tools > 0) {
+            cout << "A crisis is approaching! You have "
+                << state.inventory.tools << " tool(s).\n";
+            cout << "Use a tool to mitigate the damage? "
+                << "(~50% damage reduction, 10% chance to fully avoid the event)\n";
+            cout << "(1 = Yes, 0 = No): ";
+        int toolChoice;
+        bool toolUsed = false;
+            if (!(cin >> toolChoice)) {
+                cin.clear();
+                cin.ignore(numeric_limits<streamsize>::max(), '\n');
+                cout << "Invalid input. Proceeding without tool.\n";
+            } else if (toolChoice == 1) {
+                state.inventory.tools--;
+                toolUsed = true;
+                cout << ">> You quickly improvise a defense with your tool!\n";
+            }
+            if (toolUsed) {
+                // 10% chance to fully negate the event
+                if (rand() % 100 < 10) {
+                    cout << ">> Incredible! You completely neutralized the threat!\n";
+                    return; 
+                    // skip event effect entirely
+                }
+                // Otherwise: run the event but recover 50% of all losses afterward
+                int foodBefore  = state.inventory.food;
+                int waterBefore = state.inventory.water;
+                int toolsBefore = state.inventory.tools;
+                // Snapshot health for each team member before the event
+                int healthBefore[state.teamSize];
+                bool aliveBefore[state.teamSize];
+                for (int i = 0; i < state.teamSize; ++i) {
+                    healthBefore[i] = state.team[i].health;
+                    aliveBefore[i]  = state.team[i].alive;
+                }
+                // Apply the original event effect
+                e.effect(state);
+                // Recover 50% of resource losses
+                int foodLost  = foodBefore  - state.inventory.food;
+                int waterLost = waterBefore - state.inventory.water;
+                int toolsLost = toolsBefore - state.inventory.tools;
+                if (foodLost  > 0) state.inventory.food  += foodLost  / 2;
+                if (waterLost > 0) state.inventory.water += waterLost / 2;
+                if (toolsLost > 0) state.inventory.tools += toolsLost / 2;      
+                // Recover 50% of health losses (and restore alive status if applicable)
+                for (int i = 0; i < state.teamSize; ++i) {
+                    int healthLost = healthBefore[i] - state.team[i].health;
+                    if (healthLost > 0) {
+                        state.team[i].health += healthLost / 2;
+                        // Restore alive if the 50% recovery brings health above 0
+                        if (state.team[i].health > 0 && aliveBefore[i]) {
+                            state.team[i].alive = true;
+                        }
+                    }
+                }
+                cout << ">> The tool helped reduce the impact significantly.\n";
+            } else {
+                // Player chose not to use a tool — apply event normally
+                e.effect(state);
+            }
+            
+        } else {
+            // [UNCHANGED] Non-negative event or no tools available — apply directly
+            e.effect(state);        
+        }        
+        // ============================================================
+
     } else {
         std::cout << "\n[Event] Nothing happened today.\n";
     }
