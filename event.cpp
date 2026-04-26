@@ -312,7 +312,7 @@ void triggerRandomEvent(GameState& state) {
             if (toolUsed) {
                 // 10% chance to fully negate the event
                 if (rand() % 100 < 10) {
-                    cout << ">> Incredible! You completely neutralized the threat!\n";
+                    cout << ">> Incredible! Thanks to your tools, you completely neutralized the threat!\n";
                     return; 
                     // skip event effect entirely
                 }
@@ -348,6 +348,23 @@ void triggerRandomEvent(GameState& state) {
                     }
                 }
                 cout << ">> The tool helped reduce the impact significantly.\n";
+                cout << ">> Thanks to your tools, the following damage was halved:\n";
+                if (foodSaved  > 0) 
+                    cout << "     - Food  : +" << foodLost/2  << " saved"
+                    << " (would have lost " << foodLost << ")\n";    
+                if (waterSaved > 0) 
+                    cout << "     - Water : +" << waterLost/2 << " saved"
+                        << " (would have lost " << waterLost << ")\n";
+                if (toolsSaved > 0) cout << "
+                    - Tools : +" << toolsLost/2 << " saved"
+                    << " (would have lost " << toolsLost << ")\n";
+                for (int i = 0; i < state.teamSize; ++i) {
+                    if (healthSaved[i] > 0) 
+                        cout << "     - " << state.team[i].name
+                            << "'s Health: +" << healthLost/2 << " saved"
+                            << " (would have lost " << healthLost << ")\n";
+                }
+            }
             } else {
                 // Player chose not to use a tool — apply event normally
                 e.effect(state);
