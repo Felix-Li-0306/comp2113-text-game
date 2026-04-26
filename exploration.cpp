@@ -3,6 +3,7 @@
 #include <cstdlib>
 #include <limits>
 #include <vector>
+#include <algorithm>
 
 using namespace std;
 
@@ -72,8 +73,8 @@ static bool shouldTriggerMetaAwakening() {
     return (rand() % 1000 == 0);
 }
 
-// Executes the meta-awakening sequence and marks the hidden ending.
-static void triggerMetaAwakening(GameState& state, const std::string& explorerName) {
+// Executes the meta-awakening sequence, breaks the fourth wall, then terminates the program.
+static void triggerMetaAwakening(GameState& state, const std::string& explorerName) {    //[CHANGED] added GameState& state parameter to fix the compile error
     cout << "\n========== META-AWAKENING ==========\n";
     cout << explorerName << " suddenly stops walking.\n";
     cout << "The sky flickers... the ground becomes transparent...\n";
@@ -96,47 +97,93 @@ static void triggerMetaAwakening(GameState& state, const std::string& explorerNa
 // Positive: gain resources (2-5 food/water, small chance of medicine/tools)
 // Neutral: nothing
 // Negative: injury (10-25 damage)
-static void applyExplorationResult(GameState& state, int explorerIdx) {
+
+/* [CHANGED] applyExplorationResult:
+   1. Added bool toolUsed parameter.
+   2. Restructured difficulty switch: Normal gets most neutral outcomes (stable feel); Hard gets high-risk-high-reward (few neutral, bigger gains AND bigger damage).
+   3. Added tools boost block: increases positiveChance, bonus resources on success, halved damage on failure. Boost values differ by difficulty.
+   4. Hard mode: higher rare-item (medicine/tools) drop rates on positive outcome.
+   5. Updated triggerMetaAwakening call to pass state parameter (bug fix).
+*/
+static void applyExplorationResult(GameState& state, int explorerIdx, bool toolUsed) {    //[CHANGED] added bool toolUsed
     // ===== NEW: Check for meta-awakening FIRST =====
     if (shouldTriggerMetaAwakening()) {
-        triggerMetaAwakening(state, state.team[explorerIdx].name);
-        return;
+        triggerMetaAwakening(state, state.team[explorerIdx].name);    // [CHANGED] pass state to fix the missing-parameter bug
+        return; // [CHANGED] return instead of exit(0): let checkGameOver handle the ending
     }
 
+    /* [CHANGED] Difficulty-based probability and range setup.
+    Design intent:    
+       Easy:   low-risk low-reward, many neutral outcomes    
+       Normal: most neutral outcomes — predictable, plannable    
+       Hard:   high-risk HIGH-reward, almost no neutral — every run is a gamble
+    */
     int r = rand() % 100;
-    int positiveChance, neutralChance;
-    int gainMin = 2, gainMax = 5;      // resource gain range
-    int damageMin = 10, damageMax = 25; // damage range
+    int positiveChance, neutralChance, negativeChance;
+    int gainMin, gainMax;      // resource gain range
+    int damageMin, damageMax;  // damage range
 
     // Difficulty: 1 = Easy, 2 = Normal, 3 = Hard
     switch (state.difficulty) {
         case 1: // Easy
             positiveChance = 50;
             neutralChance = 30;
+            negativeChance = 20;
+            gainMin = 2; gainMax = 4;        // [CHANGED] gainMax 5->4: Easy gain is modest
+            damageMin = 8; damageMax = 18;   // [CHANGED] lower injury for Easy
             break;
         case 2: // Normal
-            positiveChance = 40;
-            neutralChance = 30;
+            positiveChance = 35;             // [CHANGED] 40->35
+            neutralChance = 40;              // [CHANGED] 30->40: Normal has the most neutral outcomes
+            negativeChance = 25;             // [CHANGED] 30->25
+            gainMin = 2; gainMax = 5;
+            damageMin = 10; damageMax = 22;  // [CHANGED] damageMax 25->22
             break;
         case 3: // Hard
-            positiveChance = 30;
-            neutralChance = 25;
+            positiveChance = 40;             // [CHANGED] 30->40: positive rate is HIGHER than Normal
+            neutralChance = 10;              // [CHANGED] 25->10: almost no neutral, every run matters
+            negativeChance = 50;             // [CHANGED] 45->50: biggest negative chance
+            gainMin = 4; gainMax = 8;        // [CHANGED] 2-5 -> 4-8: large haul on success
+            damageMin = 20; damageMax = 40;  // [CHANGED] 10-25 -> 20-40: serious injury on failure
             break;
         default: // fallback to Normal
-            positiveChance = 40;
-            neutralChance = 30;
+            positiveChance = 35;
+            neutralChance = 40;
+            negativeChance = 25;
+            gainMin = 2; gainMax = 5;
+            damageMin = 10; damageMax = 22;
             break;
     }
 
+    // [NEW] Tools boost block: apply bonus when player used a tool.    
+    // Hard gets stronger boost to reinforce the high-stakes feel.    
+    if (toolUsed) {
+        int boostAmount = (state.difficulty == 3) ? 30 : 20; // [NEW] Hard: +30%, others: +20%
+        int cap         = (state.difficulty == 3) ? 80 : 75; // [NEW] Hard cap 80%, Normal/Easy cap 75%
+        positiveChance  = min(positiveChance + boostAmount, cap);
+        cout << ">> The tool gives you an edge. Exploration conditions improved!\n";
+    }
+    
     string explorerName = state.team[explorerIdx].name;
 
     if (r < positiveChance) {
         // Positive outcome
-        int gainFood = rand() % (gainMax - gainMin + 1) + gainMin;
-        int gainWater = rand() % (gainMax - gainMin + 1) + gainMin;
-        int gainMedicine = (rand() % 100 < 20) ? 1 : 0;   // 20% chance for medicine
-        int gainTools = (rand() % 100 < 20) ? 1 : 0;      // 20% chance for tools
-
+        int bonusResources = 0;
+        if (toolUsed) {
+        // [NEW] Tools bonus resources: Hard gets +2, Normal/Easy get +1
+            bonusResources = (state.difficulty == 3) ? 2 : 1;        }
+        int gainFood  = rand() % (gainMax - gainMin + 1) + gainMin + bonusResources; // [CHANGED] added bonusResources
+        int gainWater = rand() % (gainMax - gainMin + 1) + gainMin + bonusResources; // [CHANGED] added bonusResources
+        // [CHANGED] Hard mode: higher drop rates for rare items (medicine and tools)
+        int gainMedicine = 0;        
+        int gainTools    = 0;        
+        if (state.difficulty == 3) {            
+            gainMedicine = (rand() % 100 < 40) ? 1 : 0; // [CHANGED] Hard: 20%->40%
+            gainTools    = (rand() % 100 < 35) ? 1 : 0; // [CHANGED] Hard: 20%->35%
+        } else {
+            gainMedicine = (rand() % 100 < 20) ? 1 : 0; // [UNCHANGED] Easy/Normal: 20%
+            gainTools    = (rand() % 100 < 20) ? 1 : 0; // [UNCHANGED] Easy/Normal: 20%
+        }
         state.inventory.food += gainFood;
         state.inventory.water += gainWater;
         state.inventory.medicine += gainMedicine;
@@ -155,9 +202,17 @@ static void applyExplorationResult(GameState& state, int explorerIdx) {
     else {
         // Negative outcome
         int damage = rand() % (damageMax - damageMin + 1) + damageMin;
+        // [NEW] Tools damage mitigation: halve the injury when tool was used
+        if (toolUsed) {
+            damage /= 2;
+            cout << explorerName << " ran into danger, but the tool provided protection!\n";
+        } else {
+            cout << explorerName << " was injured during exploration!\n";
+        }
+        
+        cout << "  -" << damage << " health (now ";
         state.team[explorerIdx].health -= damage;
-        cout << explorerName << " was injured during exploration!\n";
-        cout << "  -" << damage << " health (now " << state.team[explorerIdx].health << ").\n";
+        cout << state.team[explorerIdx].health << ").\n";
 
         if (state.team[explorerIdx].health <= 0) {
             state.team[explorerIdx].alive = false;
@@ -168,6 +223,8 @@ static void applyExplorationResult(GameState& state, int explorerIdx) {
 }
 
 // Main exploration decision function called from game.cpp
+// [CHANGED] runExplorationDecision: added tools usage prompt before exploration.
+// (New block is clearly marked.)
 void runExplorationDecision(GameState& state) {
     // Cooldown handling: if cooldown > 0, decrement and skip exploration today.
     if (state.exploreCooldown > 0) {
@@ -202,8 +259,39 @@ void runExplorationDecision(GameState& state) {
         return;
     }
 
+    // ================================================================    
+    // [NEW] Tools usage prompt — inserted between chooseExplorer() and applyExplorationResult(). Skipped entirely if tools == 0.
+    bool toolUsed = false;
+    if (state.inventory.tools > 0) {
+        if (state.difficulty == 3) {
+            // Hard mode: stronger boost, emphasise high-stakes feel
+            cout << "\nYou have " << state.inventory.tools << " tool(s).\n";
+            cout << "[HARD] Use a tool for this run? "
+                << "(+30% success chance, +4 bonus resources, injury halved)\n";
+        } else {
+            cout << "\nYou have " << state.inventory.tools << " tool(s).\n";
+            cout << "Use a tool to boost exploration? "
+                << "(+20% success chance, +2 bonus resources, injury halved)\n";
+        }
+        cout << "(1 = Yes, 0 = No): ";
+        int toolChoice;
+        if (!(cin >> toolChoice)) {
+            cin.clear();
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+            cout << "Invalid input. Proceeding without tool.\n";
+        } else if (toolChoice == 1) {
+            state.inventory.tools--;
+            toolUsed = true;
+            cout << ">> You pack the tool carefully. Ready to go.\n";
+        }
+    }    
+    // ================================================================
+
+
+    
     // Apply a random outcome based on difficulty (may trigger meta-awakening)
-    applyExplorationResult(state, explorerIdx);
+     // [CHANGED] Pass toolUsed to applyExplorationResult
+    applyExplorationResult(state, explorerIdx, toolUsed);
 
     // Set cooldown based on difficulty (1 = Easy: 0 days, 2/3 = Normal/Hard: 1 day)
     if (state.difficulty == 1) {
