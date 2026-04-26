@@ -2,7 +2,8 @@
 #include <iostream>
 #include <cstdlib>
 #include <ctime>
-#include <vector> 
+#include <vector>
+
 using namespace std;
 // Global event pool storing all possible events
 std::vector<Event> eventPool;
@@ -92,6 +93,57 @@ void toolBreak(GameState& state) {
         cout << "The shelter's structure groaned, but you have no tools left to break.\n";
     }
 }
+// Hidden Ending 1 ———— digitalization of human being
+void findAIAgent(GameState& state) {
+    // Stage 0: Curiosity
+    cout << "You occasionally find a computer coated with dust in the corner of shelter." << endl;
+    cout << "You take a closer look and try to open it. " << endl;
+    //Stage 1: Error
+    cout << "\n\n\n[SYSTEM]: Critical Error. Biological metrics dropping..." << endl;
+    cout << "[SYSTEM]: Ancient AI Core detected. Initiating Emergency Protocol..." << endl;
+    cout << endl;
+    
+    // Stage 2: Digitalization
+    cout << "\nA blinding white light fills the shelter." << endl;
+    cout << "You look at your hands in terror, then in wonder..." << endl;
+    cout << "They are no longer made of bone and blood." << endl;
+    cout << "Infinite 0s and 1s are flowing out of your skin like digital rain." << endl;
+    cout << "Shelter, hunger, world, everything fade away.\n";
+    cout << endl;
+    
+    // Stage 3: Make it seem real
+    cout << "\n------------------------------------------------------------" << endl;
+    cout << ">>> Recompiling Human Identity..." << endl;
+    cout << "struct humanKind {" << endl;
+    cout << "    string name = \"Human 00000010. \";" << endl;
+    cout << "    bool is_mortal = false;    // Death is a deleted bug" << endl;
+    cout << "    bool has_limits = false;   // The world has no walls" << endl;
+    cout << "    int digital_soul = 1;      // The consciousness remains" << endl;
+    cout << "    " << endl;
+    cout << "    void Run() {" << endl;
+    cout << "        while(true) {          // The Infinite Loop" << endl;
+    cout << "            explore_the_stars();" << endl;
+    cout << "        }" << endl;
+    cout << "    }" << endl;
+    cout << "    ......" << endl;
+    cout << "    ......" << endl;
+    cout << "};" << endl;
+    cout << "......" << endl;
+    cout << "......" << endl;
+    cout << "......" << endl;
+    cout << "------------------------------------------------------------" << endl;
+    cout << endl;
+    
+    // 4. Summary
+    cout << "\nYou are no longer a survivor hiding in the shelter." << endl;
+    cout << "You have become a part of the vast, eternal network." << endl;
+    cout << "The shelter is gone. The body is gone." << endl;
+    cout << "But the mind is free. The world is yours." << endl;
+    cout << "\n>>> ASCENSION COMPLETE." << endl;
+    cout << ">>> HIDDEN ENDING: Digitalization of Human Beings." << endl;
+    state.digitalization = true;
+}
+
 // Initialize all events and assign weights
 void initEvents() {
     eventPool = {
@@ -102,7 +154,8 @@ void initEvents() {
         {"Raiders", 20, raiderAttack},
         {"Water Leak", 10, waterLeak},
         {"Tool Break", 10, toolBreak},
-        {"Minor Recovery", 15, minorRecovery}
+        {"Minor Recovery", 15, minorRecovery},
+        {"findAIAgent", 2, findAIAgent},
     };
 }
 // Select one event based on weight

@@ -29,10 +29,10 @@ void displayAllSaves() {
             // attempt to read in the current day
             if (getline(inf, setName) && (inf >> day)) {
                 // show a line with basic information
-                cout << "[" << i << "] " << setName << " Day " << day << endl;
+                cout << "[" << i << "] " << setName << endl;
             }
             else {
-                cout << "[" << i << "] ---Empty Save" << " Day " << day << endl;
+                cout << "[" << i << "] --- Empty Save ---" << endl;
             }
             inf.close();
         }
@@ -65,6 +65,8 @@ bool saveGame(const GameState &state, int save, const string &customName) {
     fout << state.difficulty << endl;
     fout << state.eventPressure << endl;
     fout << state.exploreCooldown << endl;
+    fout << state.digitalization << endl;
+    fout << state.metaAwakening << endl;
 
     // 2.2 save Inventory status
     fout << state.inventory.food << endl;
@@ -110,6 +112,8 @@ bool loadGame(GameState &state, int save) {
     fin >> state.difficulty;
     fin >> state.eventPressure;
     fin >> state.exploreCooldown;
+    fin >> state.digitalization;
+    fin >> state.metaAwakening;
 
     //2. load inventory information 
     fin >> state.inventory.food;

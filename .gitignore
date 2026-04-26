@@ -40,3 +40,6 @@ shelter_seconds
 
 # debug information files
 *.dwo
+
+# Save files
+save_*.txt

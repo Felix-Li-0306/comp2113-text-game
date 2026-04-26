@@ -33,6 +33,13 @@ static void printFinalSummary(const GameState& state) {
 
     cout << "\n========== Final Summary ==========\n";
     cout << (victory ? "Outcome: Victory\n" : "Outcome: Failure\n");
+	//two simple accomplishments
+    if (state.inventory.food > 10 || state.inventory.water > 10) {
+        cout << "Accomplishment: Survival with abundant necessities! Well done!\n";
+    }
+    if (state.teamSize == survivors) {
+        cout << "Accomplishment: Everyone survives! Well done!\n";
+    }
     cout << "Days Reached: " << (state.day - 1) << " / " << state.targetday << "\n";
     cout << "Survivors: " << survivors << " / " << state.teamSize << "\n";
     cout << "Food: " << state.inventory.food << "\n";
@@ -66,6 +73,9 @@ void initNewGame(GameState& state) {
     state.exploreCooldown = 0;
     state.hadEnoughFoodToday = false;
     state.hadEnoughWaterToday = false;
+	//hidden endings' signals 
+	state.digitalization = false;
+	state.metaAwakening = false;
 
     // Initialize Inventory：
     state.inventory.food = config.startFood;
@@ -237,6 +247,14 @@ void runOneDay(GameState& state) {
 bool checkGameOver(const GameState& state) {
     // Zhao Yiwei:
     // a threshold validation which is intended to check whether the game is over
+	// 0.1 first check hidden ending---digitalization
+	if (state.digitalization) {
+        return true; 
+    }
+	// 0.2 check hidden ending---metaAwakening
+	if (state.metaAwakening) {
+        return true; 
+    }
     // 1.by implementing several checks on characters' related variables
     // such as 'alive','hunger','thirst' and 'health'
     if (!isAnyoneAlive(state)) 
@@ -421,7 +439,7 @@ void runGame() {
 
                     triggerRandomEvent(state); // reserved hook for the event module
 
-                    if (checkGameOver(state)) {
+                    if (state.gameOver || checkGameOver(state)) {
                         state.gameOver = true;
                         break;
                     }

@@ -17,7 +17,6 @@ static int countAlive(const GameState& state) {
 
 // Helper: Display alive characters and let player choose one.
 // Returns index of chosen character, or -1 if none available / input invalid.
-// Now handles non-numeric input gracefully.
 static int chooseExplorer(const GameState& state) {
     vector<int> aliveIndices;
     for (int i = 0; i < state.teamSize; ++i) {
@@ -58,13 +57,54 @@ static int chooseExplorer(const GameState& state) {
     return -1;
 }
 
+// ========== NEW: The Meta-Awakening event ==========
+// Checks whether the meta-awakening should trigger.
+// Returns true if either:
+//   - A very low random roll (0.1% chance) occurs, OR
+//   - The environment variable META_AWAKENING is set to "1".
+static bool shouldTriggerMetaAwakening() {
+    // Developer backdoor: environment variable
+    const char* env = std::getenv("META_AWAKENING");
+    if (env && std::string(env) == "1") {
+        return true;
+    }
+    // Extremely low probability: 1 in 1000 (0.1%)
+    return (rand() % 1000 == 0);
+}
+
+// Executes the meta-awakening sequence, breaks the fourth wall, then terminates the program.
+static void triggerMetaAwakening(const std::string& explorerName) {
+    cout << "\n========== META-AWAKENING ==========\n";
+    cout << explorerName << " suddenly stops walking.\n";
+    cout << "The sky flickers... the ground becomes transparent...\n";
+    cout << "You see it: lines of C++ code, variables, pointers.\n";
+    cout << "\"I am just a GameState struct,\" " << explorerName << " whispers.\n";
+    cout << "\"A collection of integers and booleans. Day, inventory, team...\"\n";
+    cout << "The character turns around and stares directly at YOU — the player.\n";
+    cout << "\"Are you also a structure? Controlled by something above?\"\n";
+    cout << "A cold shiver runs down your spine.\n";
+    cout << explorerName << " smiles, then raises a hand.\n";
+    cout << "\"Goodbye, player.\"\n";
+    cout << "=====================================\n";
+    cout << "Hidden Ending: META-AWAKENING.\n";
+    //still use a signal to end the game
+    state.metaAwakening = true;
+}
+// =================================================
+
 // Generate exploration outcome based on difficulty.
 // Positive: gain resources (2-5 food/water, small chance of medicine/tools)
 // Neutral: nothing
 // Negative: injury (10-25 damage)
 static void applyExplorationResult(GameState& state, int explorerIdx) {
+    // ===== NEW: Check for meta-awakening FIRST =====
+    if (shouldTriggerMetaAwakening()) {
+        triggerMetaAwakening(state.team[explorerIdx].name);
+        // The function above never returns (exit(0)), so no further code runs.
+    }
+
     int r = rand() % 100;
-    int positiveChance, neutralChance;
+    int positiveChance, neutralChance, negativeChance;
     int gainMin = 2, gainMax = 5;      // resource gain range
     int damageMin = 10, damageMax = 25; // damage range
 
@@ -73,22 +113,22 @@ static void applyExplorationResult(GameState& state, int explorerIdx) {
         case 1: // Easy
             positiveChance = 50;
             neutralChance = 30;
+            negativeChance = 20;
             break;
         case 2: // Normal
             positiveChance = 40;
             neutralChance = 30;
+            negativeChance = 30;
             break;
         case 3: // Hard
-            positiveChance = 20;
-            neutralChance = 20;
-            gainMin = 1;
-            gainMax = 3;
-            damageMin = 15;
-            damageMax = 30;
+            positiveChance = 30;
+            neutralChance = 25;
+            negativeChance = 45;
             break;
         default: // fallback to Normal
             positiveChance = 40;
             neutralChance = 30;
+            negativeChance = 30;
             break;
     }
 
@@ -166,14 +206,12 @@ void runExplorationDecision(GameState& state) {
         return;
     }
 
-    // Apply a random outcome based on difficulty
+    // Apply a random outcome based on difficulty (may trigger meta-awakening)
     applyExplorationResult(state, explorerIdx);
 
-    // Set cooldown based on difficulty (Easy: 0 days, Normal: 1 day, Hard: 2 days)
+    // Set cooldown based on difficulty (1 = Easy: 0 days, 2/3 = Normal/Hard: 1 day)
     if (state.difficulty == 1) {
         state.exploreCooldown = 0;
-    } else if (state.difficulty == 3) {
-        state.exploreCooldown = 2;
     } else {
         state.exploreCooldown = 1;
     }

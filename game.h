@@ -32,6 +32,8 @@ struct GameState {
     Character* team;
     int teamSize;
     bool gameOver;
+    bool digitalization;
+    bool metaAwakening;
 };
 
 // Function declarations
