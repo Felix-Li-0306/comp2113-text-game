@@ -120,8 +120,8 @@ static void applyExplorationResult(GameState& state, int explorerIdx, bool toolU
     */
     int r = rand() % 100;
     int positiveChance, neutralChance, negativeChance;
-    int gainMin = 2, gainMax = 5;      // resource gain range
-    int damageMin = 10, damageMax = 25; // damage range
+    int gainMin, gainMax;      // resource gain range
+    int damageMin, damageMax;  // damage range
 
     // Difficulty: 1 = Easy, 2 = Normal, 3 = Hard
     switch (state.difficulty) {
@@ -155,15 +155,35 @@ static void applyExplorationResult(GameState& state, int explorerIdx, bool toolU
             break;
     }
 
+    // [NEW] Tools boost block: apply bonus when player used a tool.    
+    // Hard gets stronger boost to reinforce the high-stakes feel.    
+    if (toolUsed) {
+        int boostAmount = (state.difficulty == 3) ? 30 : 20; // [NEW] Hard: +30%, others: +20%
+        int cap         = (state.difficulty == 3) ? 80 : 75; // [NEW] Hard cap 80%, Normal/Easy cap 75%
+        positiveChance  = min(positiveChance + boostAmount, cap);
+        cout << ">> The tool gives you an edge. Exploration conditions improved!\n";
+    }
+    
     string explorerName = state.team[explorerIdx].name;
 
     if (r < positiveChance) {
         // Positive outcome
-        int gainFood = rand() % (gainMax - gainMin + 1) + gainMin;
-        int gainWater = rand() % (gainMax - gainMin + 1) + gainMin;
-        int gainMedicine = (rand() % 100 < 20) ? 1 : 0;   // 20% chance for medicine
-        int gainTools = (rand() % 100 < 20) ? 1 : 0;      // 20% chance for tools
-
+        int bonusResources = 0;
+        if (toolUsed) {
+        // [NEW] Tools bonus resources: Hard gets +2, Normal/Easy get +1
+            bonusResources = (state.difficulty == 3) ? 2 : 1;        }
+        int gainFood  = rand() % (gainMax - gainMin + 1) + gainMin + bonusResources; // [CHANGED] added bonusResources
+        int gainWater = rand() % (gainMax - gainMin + 1) + gainMin + bonusResources; // [CHANGED] added bonusResources
+        // [CHANGED] Hard mode: higher drop rates for rare items (medicine and tools)
+        int gainMedicine = 0;        
+        int gainTools    = 0;        
+        if (state.difficulty == 3) {            
+            gainMedicine = (rand() % 100 < 40) ? 1 : 0; // [CHANGED] Hard: 20%->40%
+            gainTools    = (rand() % 100 < 35) ? 1 : 0; // [CHANGED] Hard: 20%->35%
+        } else {
+            gainMedicine = (rand() % 100 < 20) ? 1 : 0; // [UNCHANGED] Easy/Normal: 20%
+            gainTools    = (rand() % 100 < 20) ? 1 : 0; // [UNCHANGED] Easy/Normal: 20%
+        }
         state.inventory.food += gainFood;
         state.inventory.water += gainWater;
         state.inventory.medicine += gainMedicine;
@@ -182,9 +202,17 @@ static void applyExplorationResult(GameState& state, int explorerIdx, bool toolU
     else {
         // Negative outcome
         int damage = rand() % (damageMax - damageMin + 1) + damageMin;
+        // [NEW] Tools damage mitigation: halve the injury when tool was used
+        if (toolUsed) {
+            damage /= 2;
+            cout << explorerName << " ran into danger, but the tool provided protection!\n";
+        } else {
+            cout << explorerName << " was injured during exploration!\n";
+        }
+        
+        cout << "  -" << damage << " health (now ";
         state.team[explorerIdx].health -= damage;
-        cout << explorerName << " was injured during exploration!\n";
-        cout << "  -" << damage << " health (now " << state.team[explorerIdx].health << ").\n";
+        cout << state.team[explorerIdx].health << ").\n";
 
         if (state.team[explorerIdx].health <= 0) {
             state.team[explorerIdx].alive = false;
