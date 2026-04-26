@@ -223,6 +223,8 @@ static void applyExplorationResult(GameState& state, int explorerIdx, bool toolU
 }
 
 // Main exploration decision function called from game.cpp
+// [CHANGED] runExplorationDecision: added tools usage prompt before exploration.
+// (New block is clearly marked.)
 void runExplorationDecision(GameState& state) {
     // Cooldown handling: if cooldown > 0, decrement and skip exploration today.
     if (state.exploreCooldown > 0) {
@@ -257,8 +259,39 @@ void runExplorationDecision(GameState& state) {
         return;
     }
 
+    // ================================================================    
+    // [NEW] Tools usage prompt — inserted between chooseExplorer() and applyExplorationResult(). Skipped entirely if tools == 0.
+    bool toolUsed = false;
+    if (state.inventory.tools > 0) {
+        if (state.difficulty == 3) {
+            // Hard mode: stronger boost, emphasise high-stakes feel
+            cout << "\nYou have " << state.inventory.tools << " tool(s).\n";
+            cout << "[HARD] Use a tool for this run? "
+                << "(+30% success chance, +4 bonus resources, injury halved)\n";
+        } else {
+            cout << "\nYou have " << state.inventory.tools << " tool(s).\n";
+            cout << "Use a tool to boost exploration? "
+                << "(+20% success chance, +2 bonus resources, injury halved)\n";
+        }
+        cout << "(1 = Yes, 0 = No): ";
+        int toolChoice;
+        if (!(cin >> toolChoice)) {
+            cin.clear();
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+            cout << "Invalid input. Proceeding without tool.\n";
+        } else if (toolChoice == 1) {
+            state.inventory.tools--;
+            toolUsed = true;
+            cout << ">> You pack the tool carefully. Ready to go.\n";
+        }
+    }    
+    // ================================================================
+
+
+    
     // Apply a random outcome based on difficulty (may trigger meta-awakening)
-    applyExplorationResult(state, explorerIdx);
+     // [CHANGED] Pass toolUsed to applyExplorationResult
+    applyExplorationResult(state, explorerIdx, toolUsed);
 
     // Set cooldown based on difficulty (1 = Easy: 0 days, 2/3 = Normal/Hard: 1 day)
     if (state.difficulty == 1) {
