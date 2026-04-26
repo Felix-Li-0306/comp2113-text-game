@@ -323,6 +323,7 @@ void runGame() {
                 // Initialize a new game
                 initNewGame(state);
                 cout << "\nA new game has started." << endl;
+				runInitialScavenging(state);
                 ready = true;
             }
             else if (choice == 2) {
