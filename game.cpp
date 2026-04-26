@@ -4,6 +4,7 @@
 #include "exploration.h"
 #include "player.h"
 #include "save.h"
+#include "scavenging.h"
 #include <iostream>
 #include <limits>
 
