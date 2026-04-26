@@ -1,150 +1,199 @@
 #include "scavenging.h"
 #include <iostream>
+#include <cstdlib>
 #include <limits>
+#include <string>
 
 using namespace std;
 
-// Constants for the scavenging phase
-static const int SCAVENGE_AP = 6;           // Total action points
-static const int MOVE_COST = 1;
-static const int COLLECT_COST = 1;
+// ----- Helper: clear input after invalid entry -----
+static void clearInput() {
+    cin.clear();
+    cin.ignore(numeric_limits<streamsize>::max(), '\n');
+}
 
-// A simple structure describing a scavenging location
-struct ScavengeLocation {
+// ----- Location data -----
+struct Location {
     string name;
+    string description;
+};
+
+// Five scavenging locations
+static const Location locations[] = {
+    {"Your House",      "A partially collapsed house. Some supplies might remain."},
+    {"Supermarket",     "Looted but you might find canned food and water."},
+    {"Pharmacy",        "Medicines are valuable. Be careful of debris."},
+    {"Hardware Store",  "Tools could help in the shelter."},
+    {"Fire Station",    "Possible water reserves and tools."}
+};
+static const int LOCATION_COUNT = sizeof(locations) / sizeof(locations[0]);
+
+// ----- Result of scavenging at a location -----
+struct ScavengeResult {
     int food;
     int water;
     int medicine;
     int tools;
+    string message;
 };
 
-// Predefined locations (name, food, water, medicine, tools)
-static const ScavengeLocation locations[] = {
-    {"Warehouse",   4, 2, 0, 1},
-    {"Supermarket", 3, 4, 0, 0},
-    {"Hospital",    1, 1, 2, 0}
-};
-static const int NUM_LOCATIONS = sizeof(locations) / sizeof(locations[0]);
+// Generate a random result based on location index (balanced by difficulty)
+static ScavengeResult scavengeAtLocation(int locIdx, int difficulty) {
+    ScavengeResult res = {0, 0, 0, 0, ""};
+    int r = rand() % 100;
 
-// Helper: display remaining AP and current position
-static void printScavengeStatus(int apLeft, int currentLocation) {
-    cout << "\n========================================\n";
-    cout << "Scavenging Phase – Action Points Left: " << apLeft << "\n";
-    cout << "Current position: ";
-    if (currentLocation == 0)
-        cout << "Shelter (starting point)";
-    else
-        cout << locations[currentLocation - 1].name;
-    cout << "\n========================================\n";
-}
-
-// Helper: collect resources from a location and add to inventory
-static void collectFromLocation(Inventory& inv, int locIdx) {
-    // ERROR 1: Array index out of bounds (no check if locIdx is valid)
-    const ScavengeLocation& loc = locations[locIdx];
-    inv.food += loc.food;
-    inv.water += loc.water;
-    inv.medicine += loc.medicine;
-    inv.tools += loc.tools;
-    cout << "Collected: +" << loc.food << " food, +" << loc.water << " water";
-    if (loc.medicine > 0) cout << ", +" << loc.medicine << " medicine";
-    if (loc.tools > 0)   cout << ", +" << loc.tools << " tool";
-    cout << ".\n";
-}
-
-// Main scavenging function called from runGame()
-void runInitialScavenging(GameState& state) {
-    cout << "\n=== TIMED SCAVENGING PHASE ===\n";
-    cout << "You have " << SCAVENGE_AP << " action points (AP).\n";
-    cout << "Each move or collection costs 1 AP.\n";
-    cout << "Collect resources before entering the shelter.\n";
-
-    int apLeft = SCAVENGE_AP;
-    int currentLocation = 0;   // 0 = shelter
-
-    while (apLeft > 0) {
-        printScavengeStatus(apLeft, currentLocation);
-        cout << "\nAvailable actions:\n";
-
-        if (currentLocation = 0) {   // ERROR 2: assignment instead of comparison
-            // At shelter: can move to any location
-            for (int i = 0; i <= NUM_LOCATIONS; ++i) {  // ERROR 3: off-by-one, should be i < NUM_LOCATIONS
-                cout << "  " << (i+1) << ". Move to " << locations[i].name << "\n";
+    switch (locIdx) {
+        case 0: // Your House
+            if (r < 40) {
+                res.food = rand() % 3 + 1;
+                res.water = rand() % 2;
+                res.message = "Found some canned food.";
+            } else if (r < 70) {
+                res.food = rand() % 2;
+                res.water = rand() % 3 + 1;
+                res.message = "Found bottled water.";
+            } else {
+                res.medicine = rand() % 2;
+                res.message = "Found a first-aid kit.";
             }
-        } else {
-            // At a scavenge location: can collect or return to shelter
-            cout << "  1. Collect resources here\n";
-            cout << "  2. Return to shelter\n";
-        }
-        cout << "  0. End scavenging early\n";
-        cout << "Your choice: ";
+            break;
+        case 1: // Supermarket
+            res.food = rand() % 5 + 2;   // 2-6
+            res.water = rand() % 5 + 2;  // 2-6
+            res.message = "You grabbed food and water from the shelves.";
+            break;
+        case 2: // Pharmacy
+            res.medicine = rand() % 3 + 1;
+            res.message = "You secured some medicine.";
+            break;
+        case 3: // Hardware Store
+            res.tools = rand() % 2 + 1;
+            res.message = "You found useful tools.";
+            break;
+        case 4: // Fire Station
+            res.water = rand() % 4 + 3;   // 3-6
+            if (rand() % 100 < 30) res.tools = 1;
+            res.message = "You tapped into the water supply and maybe a tool.";
+            break;
+        default:
+            res.message = "Nothing useful found.";
+            break;
+    }
+
+    // Difficulty adjustments: Hard gets slightly less, Easy slightly more (optional)
+    if (difficulty == 3) { // Hard
+        res.food = max(0, res.food - 1);
+        res.water = max(0, res.water - 1);
+    } else if (difficulty == 1) { // Easy
+        res.food += (rand() % 2);
+        res.water += (rand() % 2);
+    }
+    return res;
+}
+
+// ----- Main scavenging phase -----
+void runInitialScavenging(GameState& state) {
+    cout << "\n========== TIMED SCAVENGING PHASE ==========\n";
+    cout << "Before entering the shelter, you have limited time to gather resources.\n";
+    cout << "Each action (move or scavenge) costs 1 time unit.\n";
+
+    // Time budget based on difficulty (1=Easy,2=Normal,3=Hard)
+    int timeBudget = 0;
+    switch (state.difficulty) {
+        case 1: timeBudget = 8; break;   // Easy: more time
+        case 2: timeBudget = 6; break;   // Normal
+        case 3: timeBudget = 5; break;   // Hard: strict limit
+        default: timeBudget = 6; break;
+    }
+
+    int currentLocation = 0; // Start at house (index 0)
+    bool scavenging = true;
+
+    while (scavenging && timeBudget > 0) {
+        cout << "\n--- Time left: " << timeBudget << " actions ---\n";
+        cout << "Current location: " << locations[currentLocation].name << "\n";
+        cout << locations[currentLocation].description << "\n\n";
+        cout << "What do you want to do?\n";
+        cout << "1. Scavenge here (cost 1 time)\n";
+        cout << "2. Move to another location (cost 1 time)\n";
+        cout << "3. End scavenging and enter shelter\n";
+        cout << "Choice: ";
 
         int choice;
         if (!(cin >> choice)) {
-            cin.clear();
-            cin.ignore(numeric_limits<streamsize>::max(), '\n');
-            cout << "Invalid input. Please enter a number.\n";
+            clearInput();
+            cout << "Invalid input. Please enter 1, 2 or 3.\n";
             continue;
         }
 
-        if (choice == 0) {
-            cout << "Ending scavenging early.\n";
-            break;
-        }
+        if (choice == 1) {
+            // Scavenge current location
+            if (timeBudget < 1) {
+                cout << "Not enough time!\n";
+                continue;
+            }
+            timeBudget--;
 
-        // ERROR 4: Uninitialized variable used in decision
-        bool validMove;
-        if (validMove) {  // validMove is uninitialized
-            cout << "This line will never run consistently.\n";
-        }
+            ScavengeResult result = scavengeAtLocation(currentLocation, state.difficulty);
+            state.inventory.food += result.food;
+            state.inventory.water += result.water;
+            state.inventory.medicine += result.medicine;
+            state.inventory.tools += result.tools;
 
-        if (currentLocation == 0) {
-            // Moving from shelter
-            if (choice >= 1 && choice <= NUM_LOCATIONS) {
-                if (apLeft >= MOVE_COST) {
-                    currentLocation = choice;
-                    apLeft -= MOVE_COST;
-                    // ERROR 5: Missing semicolon at end of statement (will cause compile error)
-                    cout << "Moved to " << locations[currentLocation-1].name << ".\n"
-                } else {
-                    cout << "Not enough AP to move.\n";
-                }
-            } else {
+            cout << result.message << "\n";
+            if (result.food > 0)     cout << "  +" << result.food << " food\n";
+            if (result.water > 0)    cout << "  +" << result.water << " water\n";
+            if (result.medicine > 0) cout << "  +" << result.medicine << " medicine\n";
+            if (result.tools > 0)    cout << "  +" << result.tools << " tool\n";
+        }
+        else if (choice == 2) {
+            // Move to another location
+            if (timeBudget < 1) {
+                cout << "Not enough time to move!\n";
+                continue;
+            }
+            cout << "\nAvailable locations:\n";
+            for (int i = 0; i < LOCATION_COUNT; ++i) {
+                cout << "  " << (i+1) << ". " << locations[i].name << "\n";
+            }
+            cout << "Select destination (1-" << LOCATION_COUNT << "): ";
+            int dest;
+            if (!(cin >> dest)) {
+                clearInput();
+                cout << "Invalid input. Movement cancelled.\n";
+                continue;
+            }
+            if (dest < 1 || dest > LOCATION_COUNT) {
                 cout << "Invalid location number.\n";
+                continue;
             }
-        } else {
-            // Already at a location
-            if (choice == 1) {
-                if (apLeft >= COLLECT_COST) {
-                    // ERROR 6: Passing wrong index (currentLocation instead of currentLocation-1)
-                    collectFromLocation(state.inventory, currentLocation);
-                    apLeft -= COLLECT_COST;
-                } else {
-                    cout << "Not enough AP to collect.\n";
-                }
-            } else if (choice == 2) {
-                if (apLeft >= MOVE_COST) {
-                    currentLocation = 0;
-                    apLeft -= MOVE_COST;
-                    cout << "Returned to shelter.\n";
-                } else {
-                    cout << "Not enough AP to return.\n";
-                }
-            } else {
-                cout << "Invalid action.\n";
-            }
+            currentLocation = dest - 1;
+            timeBudget--;
+            cout << "You moved to " << locations[currentLocation].name << ".\n";
         }
-
-        // ERROR 7: Infinite loop potential (apLeft not decreased in some paths?)
-        // Actually the reduction happens only in valid move paths, but missing in error paths.
-        // This is subtle: in some error cases, user may be stuck because no AP reduction.
+        else if (choice == 3) {
+            scavenging = false;
+            cout << "You decide to head back to the shelter.\n";
+        }
+        else {
+            cout << "Invalid choice. Please enter 1, 2 or 3.\n";
+        }
     }
 
-    cout << "\nScavenging phase completed.\n";
-    cout << "Resources after scavenging:\n";
-    cout << "  Food: " << state.inventory.food
-         << ", Water: " << state.inventory.water
-         << ", Medicine: " << state.inventory.medicine
-         << ", Tools: " << state.inventory.tools << "\n";
-    cout << "Entering shelter survival phase...\n";
+    if (timeBudget <= 0 && scavenging) {
+        cout << "\nYour scavenging time ran out! You must return to the shelter.\n";
+    }
+
+    cout << "\nScavenging phase ended.\n";
+    cout << "Resources carried to shelter:\n";
+    cout << "  Food: " << state.inventory.food << "\n";
+    cout << "  Water: " << state.inventory.water << "\n";
+    cout << "  Medicine: " << state.inventory.medicine << "\n";
+    cout << "  Tools: " << state.inventory.tools << "\n";
+    cout << "========================================\n";
+
+    // Pause before continuing to survival phase
+    cout << "Press Enter to enter the shelter...";
+    cin.ignore(numeric_limits<streamsize>::max(), '\n');
+    cin.get();
 }
