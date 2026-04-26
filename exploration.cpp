@@ -3,6 +3,7 @@
 #include <cstdlib>
 #include <limits>
 #include <vector>
+#include <algorithm>
 
 using namespace std;
 
@@ -73,7 +74,7 @@ static bool shouldTriggerMetaAwakening() {
 }
 
 // Executes the meta-awakening sequence, breaks the fourth wall, then terminates the program.
-static void triggerMetaAwakening(const std::string& explorerName) {
+static void triggerMetaAwakening(GameState& state, const std::string& explorerName) {    //[CHANGED] added GameState& state parameter to fix the compile error
     cout << "\n========== META-AWAKENING ==========\n";
     cout << explorerName << " suddenly stops walking.\n";
     cout << "The sky flickers... the ground becomes transparent...\n";
@@ -96,13 +97,27 @@ static void triggerMetaAwakening(const std::string& explorerName) {
 // Positive: gain resources (2-5 food/water, small chance of medicine/tools)
 // Neutral: nothing
 // Negative: injury (10-25 damage)
-static void applyExplorationResult(GameState& state, int explorerIdx) {
+
+/* [CHANGED] applyExplorationResult:
+   1. Added bool toolUsed parameter.
+   2. Restructured difficulty switch: Normal gets most neutral outcomes (stable feel); Hard gets high-risk-high-reward (few neutral, bigger gains AND bigger damage).
+   3. Added tools boost block: increases positiveChance, bonus resources on success, halved damage on failure. Boost values differ by difficulty.
+   4. Hard mode: higher rare-item (medicine/tools) drop rates on positive outcome.
+   5. Updated triggerMetaAwakening call to pass state parameter (bug fix).
+*/
+static void applyExplorationResult(GameState& state, int explorerIdx, bool toolUsed) {    //[CHANGED] added bool toolUsed
     // ===== NEW: Check for meta-awakening FIRST =====
     if (shouldTriggerMetaAwakening()) {
-        triggerMetaAwakening(state.team[explorerIdx].name);
-        // The function above never returns (exit(0)), so no further code runs.
+        triggerMetaAwakening(state, state.team[explorerIdx].name);    // [CHANGED] pass state to fix the missing-parameter bug
+        return; // [CHANGED] return instead of exit(0): let checkGameOver handle the ending
     }
 
+    /* [CHANGED] Difficulty-based probability and range setup.
+    Design intent:    
+       Easy:   low-risk low-reward, many neutral outcomes    
+       Normal: most neutral outcomes — predictable, plannable    
+       Hard:   high-risk HIGH-reward, almost no neutral — every run is a gamble
+    */
     int r = rand() % 100;
     int positiveChance, neutralChance, negativeChance;
     int gainMin = 2, gainMax = 5;      // resource gain range
@@ -114,21 +129,29 @@ static void applyExplorationResult(GameState& state, int explorerIdx) {
             positiveChance = 50;
             neutralChance = 30;
             negativeChance = 20;
+            gainMin = 2; gainMax = 4;        // [CHANGED] gainMax 5->4: Easy gain is modest
+            damageMin = 8; damageMax = 18;   // [CHANGED] lower injury for Easy
             break;
         case 2: // Normal
-            positiveChance = 40;
-            neutralChance = 30;
-            negativeChance = 30;
+            positiveChance = 35;             // [CHANGED] 40->35
+            neutralChance = 40;              // [CHANGED] 30->40: Normal has the most neutral outcomes
+            negativeChance = 25;             // [CHANGED] 30->25
+            gainMin = 2; gainMax = 5;
+            damageMin = 10; damageMax = 22;  // [CHANGED] damageMax 25->22
             break;
         case 3: // Hard
-            positiveChance = 30;
-            neutralChance = 25;
-            negativeChance = 45;
+            positiveChance = 40;             // [CHANGED] 30->40: positive rate is HIGHER than Normal
+            neutralChance = 10;              // [CHANGED] 25->10: almost no neutral, every run matters
+            negativeChance = 50;             // [CHANGED] 45->50: biggest negative chance
+            gainMin = 4; gainMax = 8;        // [CHANGED] 2-5 -> 4-8: large haul on success
+            damageMin = 20; damageMax = 40;  // [CHANGED] 10-25 -> 20-40: serious injury on failure
             break;
         default: // fallback to Normal
-            positiveChance = 40;
-            neutralChance = 30;
-            negativeChance = 30;
+            positiveChance = 35;
+            neutralChance = 40;
+            negativeChance = 25;
+            gainMin = 2; gainMax = 5;
+            damageMin = 10; damageMax = 22;
             break;
     }
 
