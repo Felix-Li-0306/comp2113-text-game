@@ -97,16 +97,56 @@ void minorRecovery(GameState& state) {
 }
 
 // Raiders attack and steal resources
-void raiderAttack(GameState& state) {   // [CHANGED] Increase the raider's damage to boost the willingness to use tools
-    if (state.inventory.tools > 0) {
-        state.inventory.tools -= 2;
-        cout << "Raiders tried to break in! You used 2 tool to barricade the door and drive them off.\n";
-    } else {
-        int fLoss = loseResource(state.inventory.food, 4); 
-        int wLoss = loseResource(state.inventory.water, 3);
-        cout << "Raiders raided the shelter! You lost " << fLoss << " food and " << wLoss << " water.\n";
+void raiderAttack(GameState& state) {   // [CHANGED] raiderAttack: expanded decision tree for tool usage.
+    cout << "Raiders are trying to break into the shelter!\n";
+    // ----------------------------------------------------------------
+    // Case A: player has at least 2 tools — offer the barricade option
+    // ----------------------------------------------------------------
+    if (state.inventory.tools >= 2) {
+        cout << "You have " << state.inventory.tools << " tool(s).\n";
+        cout << "Use 2 tools to barricade the door and attempt to repel the raiders?\n";
+        cout << "(70% chance: drive them off with no resource loss)\n";
+        cout << "(30% chance: barricade fails — lose 4 food and 3 water)\n";
+        cout << "(1 = Yes, use 2 tools  |  0 = No, take your chances): ";
+        int choice;
+        if (!(cin >> choice)) {
+            // Invalid input — treat as declining
+            cin.clear();
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+            cout << "Invalid input. No defence attempted.\n";
+            choice = 0;
+        }
+            if (choice == 1) {
+            // Spend 2 tools for the barricade attempt
+            state.inventory.tools -= 2;
+            cout << ">> You and your team frantically reinforce the door...\n";
+            int roll = rand() % 100;
+            if (roll < 70) {
+                // Success: raiders completely repelled
+                cout << ">> The barricade holds! The raiders retreat.\n";
+                cout << "   No resources lost. (2 tools consumed)\n";
+            } else {
+                // Failure: barricade broken, heavier penalty
+                cout << ">> The barricade gives way! Raiders pour in.\n";
+                // [CHANGED] Increase the raider's damage to boost the willingness to use tools
+                int fLoss = loseResource(state.inventory.food,  4);  // [CHANGED] penalty: 4 food
+                int wLoss = loseResource(state.inventory.water, 3);  // [CHANGED] penalty: 3 water
+                cout << "   Raiders took " << fLoss << " food and "
+                    << wLoss << " water. (2 tools also consumed)\n";
+            }            
+                return; // Case A handled
+            }        
+        // choice == 0: player declined, fall through to Case B
     }
-}
+    // ----------------------------------------------------------------
+    // Case B: tools < 2, OR player declined the offer
+    // Raiders loot freely — original penalty, unchanged
+    // ----------------------------------------------------------------
+    int fLoss = loseResource(state.inventory.food,  4);
+    int wLoss = loseResource(state.inventory.water, 3); 
+    cout << "You have no effective defence!\n";
+    cout << "Raiders raided the shelter! You lost "
+        << fLoss << " food and " << wLoss << " water.\n";}
 
 // Player finds a medkit
 void findMedkit(GameState& state) {
