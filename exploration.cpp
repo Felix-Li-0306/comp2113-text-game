@@ -72,8 +72,8 @@ static bool shouldTriggerMetaAwakening() {
     return (rand() % 1000 == 0);
 }
 
-// Executes the meta-awakening sequence, breaks the fourth wall, then terminates the program.
-static void triggerMetaAwakening(const std::string& explorerName) {
+// Executes the meta-awakening sequence and marks the hidden ending.
+static void triggerMetaAwakening(GameState& state, const std::string& explorerName) {
     cout << "\n========== META-AWAKENING ==========\n";
     cout << explorerName << " suddenly stops walking.\n";
     cout << "The sky flickers... the ground becomes transparent...\n";
@@ -87,7 +87,7 @@ static void triggerMetaAwakening(const std::string& explorerName) {
     cout << "\"Goodbye, player.\"\n";
     cout << "=====================================\n";
     cout << "Hidden Ending: META-AWAKENING.\n";
-    //still use a signal to end the game
+    // Still use a state flag so the main loop can end gracefully.
     state.metaAwakening = true;
 }
 // =================================================
@@ -99,12 +99,12 @@ static void triggerMetaAwakening(const std::string& explorerName) {
 static void applyExplorationResult(GameState& state, int explorerIdx) {
     // ===== NEW: Check for meta-awakening FIRST =====
     if (shouldTriggerMetaAwakening()) {
-        triggerMetaAwakening(state.team[explorerIdx].name);
-        // The function above never returns (exit(0)), so no further code runs.
+        triggerMetaAwakening(state, state.team[explorerIdx].name);
+        return;
     }
 
     int r = rand() % 100;
-    int positiveChance, neutralChance, negativeChance;
+    int positiveChance, neutralChance;
     int gainMin = 2, gainMax = 5;      // resource gain range
     int damageMin = 10, damageMax = 25; // damage range
 
@@ -113,22 +113,18 @@ static void applyExplorationResult(GameState& state, int explorerIdx) {
         case 1: // Easy
             positiveChance = 50;
             neutralChance = 30;
-            negativeChance = 20;
             break;
         case 2: // Normal
             positiveChance = 40;
             neutralChance = 30;
-            negativeChance = 30;
             break;
         case 3: // Hard
             positiveChance = 30;
             neutralChance = 25;
-            negativeChance = 45;
             break;
         default: // fallback to Normal
             positiveChance = 40;
             neutralChance = 30;
-            negativeChance = 30;
             break;
     }
 
