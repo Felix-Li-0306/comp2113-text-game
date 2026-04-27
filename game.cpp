@@ -22,6 +22,18 @@ static void waitForContinue() {
     cin.get();
 }
 
+static void printOpeningBackground() {
+    cout << "\n========== Background ==========" << endl;
+    cout << "Three nights ago, the horizon lit up with fire and a shockwave rolled across the city." << endl;
+    cout << "Emergency broadcasts fought each other: toxic air, military quarantine, something alive in the smoke." << endl;
+    cout << "You barely had time to pull Emma and Noah into an old family shelter before the streets went silent." << endl;
+    cout << "Now the bunker is your only certainty, and even that certainty feels fragile." << endl;
+    cout << "The radio still spits out broken warnings. Heavy footsteps sometimes echo above the hatch." << endl;
+    cout << "You do not know whether the outside world is poisoned, occupied, or simply no longer human." << endl;
+    cout << "What you do know is simple: keep the door sealed, stretch every supply, and survive one more day." << endl;
+    cout << "================================" << endl;
+}
+
 static void printFinalSummary(const GameState& state) {
     int survivors = 0;
     for (int i = 0; i < state.teamSize; ++i) {
@@ -324,7 +336,9 @@ void runGame() {
                 chooseDifficulty(state);
                 // Initialize a new game
                 initNewGame(state);
-                cout << "\nA new game has started." << endl;
+                cout << "\nThe hatch seals behind you. Survival begins." << endl;
+				printOpeningBackground();
+				waitForContinue();
 				runInitialScavenging(state);
                 ready = true;
             }
@@ -442,7 +456,10 @@ void runGame() {
                         break;
                     }
 
-                    triggerRandomEvent(state); // reserved hook for the event module
+                    bool eventTriggered = triggerRandomEvent(state); // reserved hook for the event module
+                    if (eventTriggered) {
+                        waitForContinue();
+                    }
 
                     // Debug: defer the day-target victory check until after exploration.
                     if (state.digitalization || state.metaAwakening || !isAnyoneAlive(state)) {

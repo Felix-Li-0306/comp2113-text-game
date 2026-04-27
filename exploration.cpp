@@ -178,10 +178,13 @@ static void applyExplorationResult(GameState& state, int explorerIdx) {
 
 // Main exploration decision function called from game.cpp
 void runExplorationDecision(GameState& state) {
+    cout << "\n----------------------------------------\n";
+
     // Cooldown handling: if cooldown > 0, decrement and skip exploration today.
     if (state.exploreCooldown > 0) {
         state.exploreCooldown--;
         cout << "Exploration team is resting. (" << state.exploreCooldown << " day(s) left)\n";
+        cout << "----------------------------------------\n";
         return;
     }
 
@@ -192,10 +195,12 @@ void runExplorationDecision(GameState& state) {
         cin.clear();
         cin.ignore(numeric_limits<streamsize>::max(), '\n');
         cout << "Invalid input. No exploration today.\n";
+        cout << "----------------------------------------\n";
         return;
     }
     if (want != 1) {
         cout << "No exploration today.\n";
+        cout << "----------------------------------------\n";
         return;
     }
 
@@ -203,6 +208,7 @@ void runExplorationDecision(GameState& state) {
     int explorerIdx = chooseExplorer(state);
     if (explorerIdx == -1) {
         cout << "Exploration cancelled.\n";
+        cout << "----------------------------------------\n";
         return;
     }
 
@@ -215,4 +221,6 @@ void runExplorationDecision(GameState& state) {
     } else {
         state.exploreCooldown = 1;
     }
+
+    cout << "----------------------------------------\n";
 }
