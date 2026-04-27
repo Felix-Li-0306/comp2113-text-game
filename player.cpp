@@ -112,7 +112,6 @@ int getDailyWaterConsumption(const GameState& state) {
 void consumeDailyResources(GameState& state) {
     int foodNeeded = getDailyFoodConsumption(state);
     int waterNeeded = getDailyWaterConsumption(state);
-    // Debug: the recovery flags must use the same thresholds as actual consumption.
     state.hadEnoughFoodToday = (state.inventory.food >= foodNeeded);
     state.hadEnoughWaterToday = (state.inventory.water >= waterNeeded);
     

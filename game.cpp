@@ -68,16 +68,6 @@ static void printFinalSummary(const GameState& state) {
     cout << "===================================\n";
 }
 
-// Stage 1 skeleton requirements:
-// - show a main menu
-// - support New Game and Quit
-// - initialize a basic GameState
-// - print daily status
-// - run one in-game day
-// - check whether the game should stop
-
-
-
 void initNewGame(GameState& state) {
     // Gu Xiangyi:
     // initialize GameState, inventory, team, and gameOver
@@ -114,8 +104,6 @@ void initNewGame(GameState& state) {
         state.gameOver = true;
         return;
     }
-    // Current design: start with a default three-person family.
-    
     // Character1: You
     state.team[0].name = "You";
     state.team[0].alive = true;
@@ -450,30 +438,27 @@ void runGame() {
                     //then go on to run one day
                     runOneDay(state); // progress the game by one day
 
-                    // Debug: after daily upkeep, stop only for immediate failure states.
                     if (state.gameOver) {
                         state.gameOver = true;
                         break;
                     }
 
-                    bool eventTriggered = triggerRandomEvent(state); // reserved hook for the event module
+                    bool eventTriggered = triggerRandomEvent(state);
                     if (eventTriggered) {
                         waitForContinue();
                     }
 
-                    // Debug: defer the day-target victory check until after exploration.
                     if (state.digitalization || state.metaAwakening || !isAnyoneAlive(state)) {
                         state.gameOver = true;
                         break;
                     }
 
-                    runExplorationDecision(state); // reserved hook for the exploration module
+                    runExplorationDecision(state);
                     waitForContinue();
 
-                state.gameOver = checkGameOver(state); // check if the game should end after the day's events
+                state.gameOver = checkGameOver(state);
                 }
             }
-            // Debug: only print a summary for a session that actually entered gameplay.
             if (ready && !returnMenu) 
                 printFinalSummary(state);
             cout << "\nReturning to main menu...\n";

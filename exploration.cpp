@@ -7,8 +7,6 @@
 
 using namespace std;
 
-// Helper: Display alive characters and let player choose one.
-// Returns index of chosen character, or -1 if none available / input invalid.
 static int chooseExplorer(const GameState& state) {
     vector<int> aliveIndices;
     for (int i = 0; i < state.teamSize; ++i) {
@@ -49,22 +47,14 @@ static int chooseExplorer(const GameState& state) {
     return -1;
 }
 
-// ========== NEW: The Meta-Awakening event ==========
-// Checks whether the meta-awakening should trigger.
-// Returns true if either:
-//   - A very low random roll (0.2% chance) occurs, OR
-//   - The environment variable META_AWAKENING is set to "1".
 static bool shouldTriggerMetaAwakening() {
-    // Developer backdoor: environment variable
     const char* env = std::getenv("META_AWAKENING");
     if (env && std::string(env) == "1") {
         return true;
     }
-    // Extremely low probability: 1 in 500 (0.2%)
     return (rand() % 500 == 0);
 }
 
-// Executes the meta-awakening sequence and marks the hidden ending.
 static void triggerMetaAwakening(GameState& state, const std::string& explorerName) {
     cout << "\n========== META-AWAKENING ==========\n";
     cout << explorerName << " suddenly stops walking.\n";
@@ -79,19 +69,11 @@ static void triggerMetaAwakening(GameState& state, const std::string& explorerNa
     cout << "\"Goodbye, player.\"\n";
     cout << "=====================================\n";
     cout << "Hidden Ending: META-AWAKENING.\n";
-    // Still use a state flag so the main loop can end gracefully.
     state.metaAwakening = true;
 }
-// =================================================
 
-// Generate exploration outcome based on difficulty.
-// Positive: gain resources (2-5 food/water, small chance of medicine/tools)
-// Neutral: nothing
-// Negative: injury (10-25 damage)
 static void applyExplorationResult(GameState& state, int explorerIdx) {
-    // ===== NEW: Check for meta-awakening FIRST =====
     if (shouldTriggerMetaAwakening()) {
-        // Debug: pass GameState so the hidden ending can terminate through the main loop.
         triggerMetaAwakening(state, state.team[explorerIdx].name);
         return;
     }

@@ -57,7 +57,6 @@ void findWater(GameState& state) {
         gained = 2 + (rand() % 3);
         cout << "You locate intact bottled water in the rubble. Gained " << gained << " water.\n";
     }
-    // Debug: this event must mutate water inventory, not food inventory.
     state.inventory.water += gained;
 }
 
@@ -99,7 +98,7 @@ void minorRecovery(GameState& state) {
 }
 
 // Raiders attack and steal resources
-void raiderAttack(GameState& state) {   // [CHANGED] raiderAttack: expanded decision tree for tool usage.
+void raiderAttack(GameState& state) {
     cout << "Heavy blows crash against the hatch. Raiders are trying to force their way in.\n";
     bool hadBarricadeOption = (state.inventory.tools >= 2);
     // ----------------------------------------------------------------
@@ -194,15 +193,12 @@ void toolBreak(GameState& state) {
 
 // Hidden Ending 1 ———— digitalization of human being
 void findAIAgent(GameState& state) {
-    // Stage 0: Curiosity
     cout << "You occasionally find a computer coated with dust in the corner of shelter." << endl;
     cout << "You take a closer look and try to open it. " << endl;
-    //Stage 1: Error
-    cout << "\n\n\n[SYSTEM]: Critical Error. Biological metrics dropping..." << endl;
-    cout << "[SYSTEM]: Ancient AI Core detected. Initiating Emergency Protocol..." << endl;
+    cout << "\n\n\nSYSTEM: Critical Error. Biological metrics dropping..." << endl;
+    cout << "SYSTEM: Ancient AI Core detected. Initiating Emergency Protocol..." << endl;
     cout << endl;
     
-    // Stage 2: Digitalization
     cout << "\nA blinding white light fills the shelter." << endl;
     cout << "You look at your hands in terror, then in wonder..." << endl;
     cout << "They are no longer made of bone and blood." << endl;
@@ -210,7 +206,6 @@ void findAIAgent(GameState& state) {
     cout << "Shelter, hunger, world, everything fade away.\n";
     cout << endl;
     
-    // Stage 3: Make it seem real
     cout << "\n------------------------------------------------------------" << endl;
     cout << ">>> Recompiling Human Identity..." << endl;
     cout << "struct humanKind {" << endl;
@@ -233,7 +228,6 @@ void findAIAgent(GameState& state) {
     cout << "------------------------------------------------------------" << endl;
     cout << endl;
     
-    // 4. Summary
     cout << "\nYou are no longer a survivor hiding in the shelter." << endl;
     cout << "You have become a part of the vast, eternal network." << endl;
     cout << "The shelter is gone. The body is gone." << endl;
@@ -286,20 +280,11 @@ Event& getRandomEvent() {
     return eventPool[0];
 }
 
-// [NEW] isNegativeEvent: helper to identify events that harm the player.
-// Used by triggerRandomEvent to decide whether to offer tool mitigation.
 static bool isNegativeEvent(const Event& e) {
-    // Debug: Raiders has its own dedicated tool-choice flow in raiderAttack().
     return (e.name == "Sickness"   ||
             e.name == "Water Leak" );
 }
 
-// Trigger a random event with a fixed probability
-/* [CHANGED] triggerRandomEvent: added tools mitigation block for negative events.
- When a negative event fires AND player has tools, they are offered a chance
- to spend 1 tool to reduce damage by ~50% (10% chance to fully negate the event).
- Non-negative events and the no-tool case flow through unchanged.
-*/
 bool triggerRandomEvent(GameState& state) {
     if (eventPool.empty()) {
         std::cerr << "Event pool is empty. Skipping random event.\n";
@@ -317,10 +302,8 @@ bool triggerRandomEvent(GameState& state) {
         }
 
         std::cout << "\n----------------------------------------\n";
-        std::cout << "\n[Event] " << e.name << "\n";
+        std::cout << "\nEvent: " << e.name << "\n";
 
-        // ============================================================
-        // [NEW] Tools mitigation block — only for negative events
         if (isNegativeEvent(e) && state.inventory.tools > 0) {
             cout << "A crisis is approaching! You have "
                 << state.inventory.tools << " tool(s).\n";
@@ -400,17 +383,15 @@ bool triggerRandomEvent(GameState& state) {
                 e.effect(state);
             }
         } else {
-            // [UNCHANGED] Non-negative event or no tools available — apply directly
             e.effect(state);        
         }        
-        // ============================================================
 
         cout << "----------------------------------------\n";
         return true;
 
     } else {
         std::cout << "\n----------------------------------------\n";
-        std::cout << "\n[Event] Nothing happened today.\n";
+        std::cout << "\nEvent: Nothing happened today.\n";
         std::cout << "----------------------------------------\n";
         return false;
     }
