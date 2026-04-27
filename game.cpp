@@ -38,7 +38,7 @@ static void printFinalSummary(const GameState& state) {
     if (state.inventory.food > 10 || state.inventory.water > 10) {
         cout << "Accomplishment: Survival with abundant necessities! Well done!\n";
     }
-    if (state.teamSize == survivors) {
+    if (state.teamSize > 0 && state.teamSize == survivors) {
         cout << "Accomplishment: Everyone survives! Well done!\n";
     }
     cout << "Days Reached: " << (state.day - 1) << " / " << state.targetday << "\n";
@@ -96,8 +96,7 @@ void initNewGame(GameState& state) {
         state.gameOver = true;
         return;
     }
-    // Currently writing teamSize=3 as a temporary setting;
-    // During the exploration phase (Timed Scavenging), change it to start with only the player; and add other members through exploration event
+    // Current design: start with a default three-person family.
     
     // Character1: You
     state.team[0].name = "You";
@@ -264,10 +263,7 @@ bool checkGameOver(const GameState& state) {
     // The current campaign target is 15 days and is set by the selected difficulty
     if (state.day > state.targetday)
         return true;
-    // 3. If nobody still remains alive in the team, return false 
-    if (state.team == nullptr || state.teamSize <= 0)
-        return false;
-    
+    // 3. All continuing states fall through here.
     return false;
 }
 

@@ -101,6 +101,7 @@ void minorRecovery(GameState& state) {
 // Raiders attack and steal resources
 void raiderAttack(GameState& state) {   // [CHANGED] raiderAttack: expanded decision tree for tool usage.
     cout << "Raiders are trying to break into the shelter!\n";
+    bool hadBarricadeOption = (state.inventory.tools >= 2);
     // ----------------------------------------------------------------
     // Case A: player has at least 2 tools — offer the barricade option
     // ----------------------------------------------------------------
@@ -167,7 +168,11 @@ void raiderAttack(GameState& state) {   // [CHANGED] raiderAttack: expanded deci
     }
     int fLoss = loseResource(state.inventory.food, foodPenalty);
     int wLoss = loseResource(state.inventory.water, waterPenalty); 
-    cout << "You have no effective defence!\n";
+    if (hadBarricadeOption) {
+        cout << "You chose not to barricade the door.\n";
+    } else {
+        cout << "You have no effective defence!\n";
+    }
     cout << "Raiders raided the shelter! You lost "
         << fLoss << " food and " << wLoss << " water.\n";}
 
