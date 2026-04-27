@@ -31,9 +31,15 @@ static void printFinalSummary(const GameState& state) {
     }
 
     const bool victory = survivors > 0 && state.day > state.targetday;
+    const char* outcome = victory ? "Outcome: Victory\n" : "Outcome: Failure\n";
+    if (state.digitalization) {
+        outcome = "Outcome: Hidden Ending - Digitalization\n";
+    } else if (state.metaAwakening) {
+        outcome = "Outcome: Hidden Ending - Meta-Awakening\n";
+    }
 
     cout << "\n========== Final Summary ==========\n";
-    cout << (victory ? "Outcome: Victory\n" : "Outcome: Failure\n");
+    cout << outcome;
 	//two simple accomplishments
     if (state.inventory.food > 10 || state.inventory.water > 10) {
         cout << "Accomplishment: Survival with abundant necessities! Well done!\n";
@@ -85,7 +91,7 @@ void initNewGame(GameState& state) {
     state.inventory.tools = config.startTools;
     // The current resource allocation is tied to the selected difficulty
 
-    // During the Timed Scavenging phase, change to initial 0 resources; and add backpack resources through exploration events.
+    // These baseline supplies represent the shelter's difficulty-based emergency stock.
     
     // Initialize Team：
     state.teamSize = 3;
@@ -260,7 +266,7 @@ bool checkGameOver(const GameState& state) {
     if (!isAnyoneAlive(state)) 
         return true;
     // 2. to have a target day
-    // The current campaign target is 15 days and is set by the selected difficulty
+    // The campaign target is set by the selected difficulty.
     if (state.day > state.targetday)
         return true;
     // 3. All continuing states fall through here.
