@@ -106,15 +106,15 @@ void initNewGame(GameState& state) {
     state.team[0].thirst = 30;
     state.team[0].health = 100;
     
-    // Character2: Spouse
-    state.team[1].name = "Spouse";
+    // Character2: Emma
+    state.team[1].name = "Emma";
     state.team[1].alive = true;
     state.team[1].hunger = 40;
     state.team[1].thirst = 40;
     state.team[1].health = 90;
     
-    // Character3: Child
-    state.team[2].name = "Child";
+    // Character3: Noah
+    state.team[2].name = "Noah";
     state.team[2].alive = true;
     state.team[2].hunger = 50;
     state.team[2].thirst = 50;
