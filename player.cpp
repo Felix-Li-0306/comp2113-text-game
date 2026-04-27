@@ -110,11 +110,11 @@ int getDailyWaterConsumption(const GameState& state) {
  * Uses calculateAliveCount to compute the number of alive characters, avoiding duplicate calculations
  */
 void consumeDailyResources(GameState& state) {
-    int aliveCount = calculateAliveCount(state);
     int foodNeeded = getDailyFoodConsumption(state);
     int waterNeeded = getDailyWaterConsumption(state);
-    state.hadEnoughFoodToday = (state.inventory.food >= aliveCount);
-    state.hadEnoughWaterToday = (state.inventory.water >= aliveCount);
+    // Debug: the recovery flags must use the same thresholds as actual consumption.
+    state.hadEnoughFoodToday = (state.inventory.food >= foodNeeded);
+    state.hadEnoughWaterToday = (state.inventory.water >= waterNeeded);
     
     // Consume food
     if (state.inventory.food >= foodNeeded) {

@@ -434,14 +434,16 @@ void runGame() {
                     //then go on to run one day
                     runOneDay(state); // progress the game by one day
 
-                    if (state.gameOver || checkGameOver(state)) {
+                    // Debug: after daily upkeep, stop only for immediate failure states.
+                    if (state.gameOver) {
                         state.gameOver = true;
                         break;
                     }
 
                     triggerRandomEvent(state); // reserved hook for the event module
 
-                    if (state.gameOver || checkGameOver(state)) {
+                    // Debug: defer the day-target victory check until after exploration.
+                    if (state.digitalization || state.metaAwakening || !isAnyoneAlive(state)) {
                         state.gameOver = true;
                         break;
                     }
@@ -452,8 +454,8 @@ void runGame() {
                 state.gameOver = checkGameOver(state); // check if the game should end after the day's events
                 }
             }
-            // check if the player return to the main menu because the game is over
-            if (!returnMenu) 
+            // Debug: only print a summary for a session that actually entered gameplay.
+            if (ready && !returnMenu) 
                 printFinalSummary(state);
             cout << "\nReturning to main menu...\n";
 

@@ -1,4 +1,5 @@
 #include "scavenging.h"
+#include "config.h"
 #include <iostream>
 #include <cstdlib>
 #include <limits>
@@ -82,7 +83,7 @@ static ScavengeResult scavengeAtLocation(int locIdx, int difficulty) {
     }
 
     // Difficulty adjustments: Hard gets slightly less, Easy slightly more (optional)
-    if (difficulty = 3) { // Hard
+    if (difficulty == 3) { // Hard
         res.food = max(0, res.food - 1);
         res.water = max(0, res.water - 1);
     } else if (difficulty == 1) { // Easy
@@ -154,7 +155,7 @@ void runInitialScavenging(GameState& state) {
                 continue;
             }
             cout << "\nAvailable locations:\n";
-            for (int i = 0; i <= LOCATION_COUNT; ++i) {
+            for (int i = 0; i < LOCATION_COUNT; ++i) {
                 cout << "  " << (i+1) << ". " << locations[i].name << "\n";
             }
             cout << "Select destination (1-" << LOCATION_COUNT << "): ";
@@ -185,7 +186,14 @@ void runInitialScavenging(GameState& state) {
         cout << "\nYour scavenging time ran out! You must return to the shelter.\n";
     }
 
+    const DifficultyConfig baseSupplies = getDifficultyConfig(state.difficulty);
+
     cout << "\nScavenging phase ended.\n";
+    cout << "As you open the shelter, you discover its emergency stock for this difficulty:\n";
+    cout << "  Base food: " << baseSupplies.startFood
+         << ", Base water: " << baseSupplies.startWater
+         << ", Base medicine: " << baseSupplies.startMedicine
+         << ", Base tools: " << baseSupplies.startTools << "\n";
     cout << "Resources carried to shelter:\n";
     cout << "  Food: " << state.inventory.food
          << ", Water: " << state.inventory.water
@@ -194,7 +202,7 @@ void runInitialScavenging(GameState& state) {
     cout << "========================================\n";
 
     // Pause before continuing to survival phase
-    cout << "Press Enter to enter the shelter..."
+    cout << "Press Enter to enter the shelter...";
     cin.ignore(numeric_limits<streamsize>::max(), '\n');
     cin.get();
 }

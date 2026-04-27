@@ -2,6 +2,7 @@
 #include <iostream>
 #include <cstdlib>
 #include <ctime>
+#include <limits>
 #include <vector>
 
 using namespace std;
@@ -27,50 +28,45 @@ namespace {
     }
 }
 
-// Player finds extra food
-// [CHANGED] findFood: resource gain now scales with difficulty.
-// Hard gets a larger haul to support the high-risk-high-reward design.
+// Player finds extra food.
 void findFood(GameState& state) {
     int gained;
-    if (state.difficulty == 3) {
-        // [NEW] Hard: 3-7 food, larger cache to reward surviving a positive event
-        gained = 3 + (rand() % 5);
+    if (state.difficulty == 1) {
+        gained = 3 + (rand() % 4);
         cout << "You found a large emergency cache! Gained " << gained << " food.\n";
-    } else if (state.difficulty == 1) {
-        // [NEW] Easy: 1-3 food, small but reliable
+    } else if (state.difficulty == 3) {
         gained = 1 + (rand() % 3);
         cout << "You found a small stash. Gained " << gained << " food.\n";
     } else {
-        // [UNCHANGED] Normal: 2-5 food, original logic
-        gained = 2 + (rand() % 4);
+        gained = 2 + (rand() % 3);
         cout << "You found a hidden stash! Gained " << gained << " food.\n";
     }
     state.inventory.food += gained;
 }
 
-// Player finds extra water
-// [CHANGED] findWater: same difficulty-scaling pattern as findFood.
+// Player finds extra water.
 void findWater(GameState& state) {
     int gained;
-    if (state.difficulty == 3) {
-        // [NEW] Hard: 3-7 water, larger cache to reward surviving a positive event
-        gained = 3 + (rand() % 5);
-        cout << "You found a cistern of clean water! Gained " << gained << " food.\n";
-    } else if (state.difficulty == 1) {
-        // [NEW] Easy: 1-3 water, small but reliable
+    if (state.difficulty == 1) {
+        gained = 3 + (rand() % 4);
+        cout << "You found a cistern of clean water! Gained " << gained << " water.\n";
+    } else if (state.difficulty == 3) {
         gained = 1 + (rand() % 3);
-        cout << "You found some bottled water. Gained " << gained << " food.\n";
+        cout << "You found some bottled water. Gained " << gained << " water.\n";
     } else {
-        // [UNCHANGED] Normal: 2-5 water, original logic
-        gained = 2 + (rand() % 4);
-        cout << "You found clean bottled water! Gained " << gained << " food.\n";
+        gained = 2 + (rand() % 3);
+        cout << "You found clean bottled water! Gained " << gained << " water.\n";
     }
-    state.inventory.food += gained;
+    // Debug: this event must mutate water inventory, not food inventory.
+    state.inventory.water += gained;
 }
 
 // Water supply is damaged
 void waterLeak(GameState& state) {
-    int lostWater = loseResource(state.inventory.water, 3);
+    int loss = 3;
+    if (state.difficulty == 1) loss = 2;
+    if (state.difficulty == 3) loss = 4;
+    int lostWater = loseResource(state.inventory.water, loss);
     cout << "A pipe broke! Lost " << lostWater << " water.\n";
 }
 
@@ -78,10 +74,13 @@ void waterLeak(GameState& state) {
 void sickness(GameState& state) {
     int targetIdx = getRandomAliveCharacterIndex(state);
     if (targetIdx != -1) {
-        state.team[targetIdx].health -= 20;
+        int damage = 20;
+        if (state.difficulty == 1) damage = 15;
+        if (state.difficulty == 3) damage = 25;
+        state.team[targetIdx].health -= damage;
         if (state.team[targetIdx].health < 0) state.team[targetIdx].health = 0;
         if (state.team[targetIdx].health == 0) state.team[targetIdx].alive = false;
-        cout << "Disease spreads through the shelter. " << state.team[targetIdx].name << " lost 20 health.\n";
+        cout << "Disease spreads through the shelter. " << state.team[targetIdx].name << " lost " << damage << " health.\n";
     } else {
         cout << "The air is foul, but no one is left to fall ill.\n";
     }
@@ -90,9 +89,12 @@ void sickness(GameState& state) {
 void minorRecovery(GameState& state) {
     int targetIdx = getRandomAliveCharacterIndex(state);
     if (targetIdx != -1) {
-        state.team[targetIdx].health += 15;
+        int recovery = 15;
+        if (state.difficulty == 1) recovery = 20;
+        if (state.difficulty == 3) recovery = 10;
+        state.team[targetIdx].health += recovery;
         if (state.team[targetIdx].health > 100) state.team[targetIdx].health = 100;
-        cout << "A moment of peace allows " << state.team[targetIdx].name << " to rest. Recovered 15 health.\n";
+        cout << "A moment of peace allows " << state.team[targetIdx].name << " to rest. Recovered " << recovery << " health.\n";
     }
 }
 
@@ -103,10 +105,23 @@ void raiderAttack(GameState& state) {   // [CHANGED] raiderAttack: expanded deci
     // Case A: player has at least 2 tools — offer the barricade option
     // ----------------------------------------------------------------
     if (state.inventory.tools >= 2) {
+        int successChance = 70;
+        int foodPenalty = 4;
+        int waterPenalty = 3;
+        if (state.difficulty == 1) {
+            successChance = 80;
+            foodPenalty = 2;
+            waterPenalty = 2;
+        } else if (state.difficulty == 3) {
+            successChance = 55;
+            foodPenalty = 5;
+            waterPenalty = 4;
+        }
         cout << "You have " << state.inventory.tools << " tool(s).\n";
         cout << "Use 2 tools to barricade the door and attempt to repel the raiders?\n";
-        cout << "(70% chance: drive them off with no resource loss)\n";
-        cout << "(30% chance: barricade fails — lose 4 food and 3 water)\n";
+        cout << "(" << successChance << "% chance: drive them off with no resource loss)\n";
+        cout << "(" << (100 - successChance) << "% chance: barricade fails — lose "
+             << foodPenalty << " food and " << waterPenalty << " water)\n";
         cout << "(1 = Yes, use 2 tools  |  0 = No, take your chances): ";
         int choice;
         if (!(cin >> choice)) {
@@ -121,16 +136,15 @@ void raiderAttack(GameState& state) {   // [CHANGED] raiderAttack: expanded deci
             state.inventory.tools -= 2;
             cout << ">> You and your team frantically reinforce the door...\n";
             int roll = rand() % 100;
-            if (roll < 70) {
+            if (roll < successChance) {
                 // Success: raiders completely repelled
                 cout << ">> The barricade holds! The raiders retreat.\n";
                 cout << "   No resources lost. (2 tools consumed)\n";
             } else {
                 // Failure: barricade broken, heavier penalty
                 cout << ">> The barricade gives way! Raiders pour in.\n";
-                // [CHANGED] Increase the raider's damage to boost the willingness to use tools
-                int fLoss = loseResource(state.inventory.food,  4);  // [CHANGED] penalty: 4 food
-                int wLoss = loseResource(state.inventory.water, 3);  // [CHANGED] penalty: 3 water
+                int fLoss = loseResource(state.inventory.food, foodPenalty);
+                int wLoss = loseResource(state.inventory.water, waterPenalty);
                 cout << "   Raiders took " << fLoss << " food and "
                     << wLoss << " water. (2 tools also consumed)\n";
             }            
@@ -142,8 +156,17 @@ void raiderAttack(GameState& state) {   // [CHANGED] raiderAttack: expanded deci
     // Case B: tools < 2, OR player declined the offer
     // Raiders loot freely — original penalty, unchanged
     // ----------------------------------------------------------------
-    int fLoss = loseResource(state.inventory.food,  4);
-    int wLoss = loseResource(state.inventory.water, 3); 
+    int foodPenalty = 4;
+    int waterPenalty = 3;
+    if (state.difficulty == 1) {
+        foodPenalty = 2;
+        waterPenalty = 2;
+    } else if (state.difficulty == 3) {
+        foodPenalty = 5;
+        waterPenalty = 4;
+    }
+    int fLoss = loseResource(state.inventory.food, foodPenalty);
+    int wLoss = loseResource(state.inventory.water, waterPenalty); 
     cout << "You have no effective defence!\n";
     cout << "Raiders raided the shelter! You lost "
         << fLoss << " food and " << wLoss << " water.\n";}
@@ -261,8 +284,8 @@ Event& getRandomEvent() {
 // [NEW] isNegativeEvent: helper to identify events that harm the player.
 // Used by triggerRandomEvent to decide whether to offer tool mitigation.
 static bool isNegativeEvent(const Event& e) {
+    // Debug: Raiders has its own dedicated tool-choice flow in raiderAttack().
     return (e.name == "Sickness"   ||
-            e.name == "Raiders"    ||
             e.name == "Water Leak" );
 }
 
@@ -298,8 +321,9 @@ void triggerRandomEvent(GameState& state) {
             cout << "Use a tool to mitigate the damage? "
                 << "(~50% damage reduction, 10% chance to fully avoid the event)\n";
             cout << "(1 = Yes, 0 = No): ";
-        int toolChoice;
-        bool toolUsed = false;
+
+            int toolChoice;
+            bool toolUsed = false;
             if (!(cin >> toolChoice)) {
                 cin.clear();
                 cin.ignore(numeric_limits<streamsize>::max(), '\n');
@@ -309,67 +333,75 @@ void triggerRandomEvent(GameState& state) {
                 toolUsed = true;
                 cout << ">> You quickly improvise a defense with your tool!\n";
             }
+
             if (toolUsed) {
-                // 10% chance to fully negate the event
                 if (rand() % 100 < 10) {
                     cout << ">> Incredible! Thanks to your tools, you completely neutralized the threat!\n";
-                    return; 
-                    // skip event effect entirely
+                    return;
                 }
-                // Otherwise: run the event but recover 50% of all losses afterward
+
                 int foodBefore  = state.inventory.food;
                 int waterBefore = state.inventory.water;
                 int toolsBefore = state.inventory.tools;
-                // Snapshot health for each team member before the event
-                int healthBefore[state.teamSize];
-                bool aliveBefore[state.teamSize];
+                vector<int> healthBefore(state.teamSize);
+                vector<bool> aliveBefore(state.teamSize);
                 for (int i = 0; i < state.teamSize; ++i) {
                     healthBefore[i] = state.team[i].health;
                     aliveBefore[i]  = state.team[i].alive;
                 }
-                // Apply the original event effect
+
                 e.effect(state);
-                // Recover 50% of resource losses
+
                 int foodLost  = foodBefore  - state.inventory.food;
                 int waterLost = waterBefore - state.inventory.water;
                 int toolsLost = toolsBefore - state.inventory.tools;
-                if (foodLost  > 0) state.inventory.food  += foodLost  / 2;
-                if (waterLost > 0) state.inventory.water += waterLost / 2;
-                if (toolsLost > 0) state.inventory.tools += toolsLost / 2;      
-                // Recover 50% of health losses (and restore alive status if applicable)
+                int foodSaved = 0;
+                int waterSaved = 0;
+                int toolsSaved = 0;
+                if (foodLost > 0) {
+                    foodSaved = foodLost / 2;
+                    state.inventory.food += foodSaved;
+                }
+                if (waterLost > 0) {
+                    waterSaved = waterLost / 2;
+                    state.inventory.water += waterSaved;
+                }
+                if (toolsLost > 0) {
+                    toolsSaved = toolsLost / 2;
+                    state.inventory.tools += toolsSaved;
+                }
+
+                vector<int> healthSaved(state.teamSize, 0);
                 for (int i = 0; i < state.teamSize; ++i) {
                     int healthLost = healthBefore[i] - state.team[i].health;
                     if (healthLost > 0) {
-                        state.team[i].health += healthLost / 2;
-                        // Restore alive if the 50% recovery brings health above 0
+                        healthSaved[i] = healthLost / 2;
+                        state.team[i].health += healthSaved[i];
                         if (state.team[i].health > 0 && aliveBefore[i]) {
                             state.team[i].alive = true;
                         }
                     }
                 }
+
                 cout << ">> The tool helped reduce the impact significantly.\n";
                 cout << ">> Thanks to your tools, the following damage was halved:\n";
-                if (foodSaved  > 0) 
-                    cout << "     - Food  : +" << foodLost/2  << " saved"
-                    << " (would have lost " << foodLost << ")\n";    
-                if (waterSaved > 0) 
-                    cout << "     - Water : +" << waterLost/2 << " saved"
-                        << " (would have lost " << waterLost << ")\n";
-                if (toolsSaved > 0) cout << "
-                    - Tools : +" << toolsLost/2 << " saved"
-                    << " (would have lost " << toolsLost << ")\n";
+                if (foodSaved > 0)
+                    cout << "     - Food  : +" << foodSaved
+                        << " saved (would have lost " << foodLost << ")\n";
+                if (waterSaved > 0)
+                    cout << "     - Water : +" << waterSaved
+                        << " saved (would have lost " << waterLost << ")\n";
+                if (toolsSaved > 0)
+                    cout << "     - Tools : +" << toolsSaved
+                        << " saved (would have lost " << toolsLost << ")\n";
                 for (int i = 0; i < state.teamSize; ++i) {
-                    if (healthSaved[i] > 0) 
+                    if (healthSaved[i] > 0)
                         cout << "     - " << state.team[i].name
-                            << "'s Health: +" << healthLost/2 << " saved"
-                            << " (would have lost " << healthLost << ")\n";
+                            << "'s Health: +" << healthSaved[i] << " saved\n";
                 }
-            }
             } else {
-                // Player chose not to use a tool — apply event normally
                 e.effect(state);
             }
-            
         } else {
             // [UNCHANGED] Non-negative event or no tools available — apply directly
             e.effect(state);        
