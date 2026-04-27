@@ -254,7 +254,7 @@ void initEvents() {
         {"Water Leak", 15, waterLeak},
         {"Tool Break", 10, toolBreak},
         {"Minor Recovery", 15, minorRecovery},
-        {"findAIAgent", 2, findAIAgent},
+        {"findAIAgent", 3, findAIAgent},
     };
 }
 // Select one event based on weight
@@ -347,7 +347,6 @@ void triggerRandomEvent(GameState& state) {
 
                 int foodBefore  = state.inventory.food;
                 int waterBefore = state.inventory.water;
-                int toolsBefore = state.inventory.tools;
                 vector<int> healthBefore(state.teamSize);
                 vector<bool> aliveBefore(state.teamSize);
                 for (int i = 0; i < state.teamSize; ++i) {
@@ -359,10 +358,8 @@ void triggerRandomEvent(GameState& state) {
 
                 int foodLost  = foodBefore  - state.inventory.food;
                 int waterLost = waterBefore - state.inventory.water;
-                int toolsLost = toolsBefore - state.inventory.tools;
                 int foodSaved = 0;
                 int waterSaved = 0;
-                int toolsSaved = 0;
                 if (foodLost > 0) {
                     foodSaved = foodLost / 2;
                     state.inventory.food += foodSaved;
@@ -370,10 +367,6 @@ void triggerRandomEvent(GameState& state) {
                 if (waterLost > 0) {
                     waterSaved = waterLost / 2;
                     state.inventory.water += waterSaved;
-                }
-                if (toolsLost > 0) {
-                    toolsSaved = toolsLost / 2;
-                    state.inventory.tools += toolsSaved;
                 }
 
                 vector<int> healthSaved(state.teamSize, 0);
@@ -396,9 +389,6 @@ void triggerRandomEvent(GameState& state) {
                 if (waterSaved > 0)
                     cout << "     - Water : +" << waterSaved
                         << " saved (would have lost " << waterLost << ")\n";
-                if (toolsSaved > 0)
-                    cout << "     - Tools : +" << toolsSaved
-                        << " saved (would have lost " << toolsLost << ")\n";
                 for (int i = 0; i < state.teamSize; ++i) {
                     if (healthSaved[i] > 0)
                         cout << "     - " << state.team[i].name

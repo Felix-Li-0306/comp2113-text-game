@@ -7,15 +7,6 @@
 
 using namespace std;
 
-// Helper: Count alive characters
-static int countAlive(const GameState& state) {
-    int cnt = 0;
-    for (int i = 0; i < state.teamSize; ++i) {
-        if (state.team[i].alive) ++cnt;
-    }
-    return cnt;
-}
-
 // Helper: Display alive characters and let player choose one.
 // Returns index of chosen character, or -1 if none available / input invalid.
 static int chooseExplorer(const GameState& state) {
@@ -61,7 +52,7 @@ static int chooseExplorer(const GameState& state) {
 // ========== NEW: The Meta-Awakening event ==========
 // Checks whether the meta-awakening should trigger.
 // Returns true if either:
-//   - A very low random roll (0.1% chance) occurs, OR
+//   - A very low random roll (0.2% chance) occurs, OR
 //   - The environment variable META_AWAKENING is set to "1".
 static bool shouldTriggerMetaAwakening() {
     // Developer backdoor: environment variable
@@ -69,8 +60,8 @@ static bool shouldTriggerMetaAwakening() {
     if (env && std::string(env) == "1") {
         return true;
     }
-    // Extremely low probability: 1 in 1000 (0.1%)
-    return (rand() % 1000 == 0);
+    // Extremely low probability: 1 in 500 (0.2%)
+    return (rand() % 500 == 0);
 }
 
 // Executes the meta-awakening sequence and marks the hidden ending.
@@ -191,11 +182,6 @@ void runExplorationDecision(GameState& state) {
     if (state.exploreCooldown > 0) {
         state.exploreCooldown--;
         cout << "Exploration team is resting. (" << state.exploreCooldown << " day(s) left)\n";
-        return;
-    }
-
-    // Only allow exploration if at least one character is alive
-    if (countAlive(state) == 0) {
         return;
     }
 

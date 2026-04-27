@@ -130,10 +130,6 @@ void runInitialScavenging(GameState& state) {
 
         if (choice == 1) {
             // Scavenge current location
-            if (timeBudget < 1) {
-                cout << "Not enough time!\n";
-                continue;
-            }
             timeBudget--;
 
             ScavengeResult result = scavengeAtLocation(currentLocation, state.difficulty);
@@ -150,10 +146,6 @@ void runInitialScavenging(GameState& state) {
         }
         else if (choice == 2) {
             // Move to another location
-            if (timeBudget < 1) {
-                cout << "Not enough time to move!\n";
-                continue;
-            }
             cout << "\nAvailable locations:\n";
             for (int i = 0; i < LOCATION_COUNT; ++i) {
                 cout << "  " << (i+1) << ". " << locations[i].name << "\n";
