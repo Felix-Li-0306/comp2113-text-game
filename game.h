@@ -45,7 +45,7 @@ bool checkGameOver(const GameState& state);
 void cleanupGame(GameState& state);
 
 // Forward declarations for event and exploration functions
-void triggerRandomEvent(GameState& state);
+bool triggerRandomEvent(GameState& state);
 void runExplorationDecision(GameState& state);
 
 #endif

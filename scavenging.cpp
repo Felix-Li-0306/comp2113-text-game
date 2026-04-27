@@ -1,4 +1,5 @@
 #include "scavenging.h"
+#include "config.h"
 #include <iostream>
 #include <cstdlib>
 #include <limits>
@@ -82,7 +83,7 @@ static ScavengeResult scavengeAtLocation(int locIdx, int difficulty) {
     }
 
     // Difficulty adjustments: Hard gets slightly less, Easy slightly more (optional)
-    if (difficulty = 3) { // Hard
+    if (difficulty == 3) { // Hard
         res.food = max(0, res.food - 1);
         res.water = max(0, res.water - 1);
     } else if (difficulty == 1) { // Easy
@@ -95,8 +96,8 @@ static ScavengeResult scavengeAtLocation(int locIdx, int difficulty) {
 // ----- Main scavenging phase -----
 void runInitialScavenging(GameState& state) {
     cout << "\n========== TIMED SCAVENGING PHASE ==========\n";
-    cout << "Before entering the shelter, you have limited time to gather resources.\n";
-    cout << "Each action (move or scavenge) costs 1 time unit.\n";
+    cout << "Before you seal the shelter, you have only a short window to gather supplies.\n";
+    cout << "Every move or search costs precious time.\n";
 
     // Time budget based on difficulty (1=Easy,2=Normal,3=Hard)
     int timeBudget;
@@ -114,7 +115,7 @@ void runInitialScavenging(GameState& state) {
         cout << "\n--- Time left: " << timeBudget << " actions ---\n";
         cout << "Current location: " << locations[currentLocation].name << "\n";
         cout << locations[currentLocation].description << "\n\n";
-        cout << "What do you want to do?\n";
+        cout << "How will you use the remaining time?\n";
         cout << "1. Scavenge here (cost 1 time)\n";
         cout << "2. Move to another location (cost 1 time)\n";
         cout << "3. End scavenging and enter shelter\n";
@@ -129,10 +130,6 @@ void runInitialScavenging(GameState& state) {
 
         if (choice == 1) {
             // Scavenge current location
-            if (timeBudget < 1) {
-                cout << "Not enough time!\n";
-                continue;
-            }
             timeBudget--;
 
             ScavengeResult result = scavengeAtLocation(currentLocation, state.difficulty);
@@ -146,15 +143,12 @@ void runInitialScavenging(GameState& state) {
             if (result.water > 0)    cout << "  +" << result.water << " water\n";
             if (result.medicine > 0) cout << "  +" << result.medicine << " medicine\n";
             if (result.tools > 0)    cout << "  +" << result.tools << " tool\n";
+            cout << "----------------------------------------\n";
         }
         else if (choice == 2) {
             // Move to another location
-            if (timeBudget < 1) {
-                cout << "Not enough time to move!\n";
-                continue;
-            }
             cout << "\nAvailable locations:\n";
-            for (int i = 0; i <= LOCATION_COUNT; ++i) {
+            for (int i = 0; i < LOCATION_COUNT; ++i) {
                 cout << "  " << (i+1) << ". " << locations[i].name << "\n";
             }
             cout << "Select destination (1-" << LOCATION_COUNT << "): ";
@@ -170,11 +164,13 @@ void runInitialScavenging(GameState& state) {
             }
             currentLocation = dest - 1;
             timeBudget--;
-            cout << "You moved to " << locations[currentLocation].name << ".\n";
+            cout << "You slip toward " << locations[currentLocation].name << ".\n";
+            cout << "----------------------------------------\n";
         }
         else if (choice == 3) {
             scavenging = false;
-            cout << "You decide to head back to the shelter.\n";
+            cout << "You decide it is too risky to stay outside any longer.\n";
+            cout << "----------------------------------------\n";
         }
         else {
             cout << "Invalid choice. Please enter 1, 2 or 3.\n";
@@ -182,11 +178,18 @@ void runInitialScavenging(GameState& state) {
     }
 
     if (timeBudget <= 0 && scavenging) {
-        cout << "\nYour scavenging time ran out! You must return to the shelter.\n";
+        cout << "\nTime is up. You have no choice but to retreat to the shelter.\n";
     }
 
-    cout << "\nScavenging phase ended.\n";
-    cout << "Resources carried to shelter:\n";
+    const DifficultyConfig baseSupplies = getDifficultyConfig(state.difficulty);
+
+    cout << "\nYou seal the hatch and take stock of what the shelter still holds.\n";
+    cout << "Emergency supplies prepared for this difficulty:\n";
+    cout << "  Base food: " << baseSupplies.startFood
+         << ", Base water: " << baseSupplies.startWater
+         << ", Base medicine: " << baseSupplies.startMedicine
+         << ", Base tools: " << baseSupplies.startTools << "\n";
+    cout << "Supplies brought in from outside:\n";
     cout << "  Food: " << state.inventory.food
          << ", Water: " << state.inventory.water
          << ", Medicine: " << state.inventory.medicine
@@ -194,7 +197,7 @@ void runInitialScavenging(GameState& state) {
     cout << "========================================\n";
 
     // Pause before continuing to survival phase
-    cout << "Press Enter to enter the shelter..."
+    cout << "Press Enter to enter the shelter...";
     cin.ignore(numeric_limits<streamsize>::max(), '\n');
     cin.get();
 }

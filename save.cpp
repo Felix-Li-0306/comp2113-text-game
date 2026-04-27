@@ -1,6 +1,7 @@
 #include "save.h"
 #include <iostream>
 #include <fstream>
+#include <limits>
 #include <string>
 
 using namespace std;
@@ -106,26 +107,29 @@ bool loadGame(GameState &state, int save) {
     string setName;
     getline(fin,setName);
 
-    //1. load basic settings
-    fin >> state.day;
-    fin >> state.targetday;
-    fin >> state.difficulty;
-    fin >> state.eventPressure;
-    fin >> state.exploreCooldown;
-    fin >> state.digitalization;
-    fin >> state.metaAwakening;
-
-    //2. load inventory information 
-    fin >> state.inventory.food;
-    fin >> state.inventory.water;
-    fin >> state.inventory.medicine;
-    fin >> state.inventory.tools;
-
-    //3. load team members' information in sequence
     int currTeamSize;
-    fin >> currTeamSize;
+    //1. load basic settings, inventory, and team size
+    if (!(fin >> state.day
+          >> state.targetday
+          >> state.difficulty
+          >> state.eventPressure
+          >> state.exploreCooldown
+          >> state.digitalization
+          >> state.metaAwakening
+          >> state.inventory.food
+          >> state.inventory.water
+          >> state.inventory.medicine
+          >> state.inventory.tools
+          >> currTeamSize)) {
+        cerr << "Error: Save " << save << " is corrupted." << endl;
+        return false;
+    }
+    if (currTeamSize < 0 || currTeamSize > 10) {
+        cerr << "Error: Save " << save << " has invalid team data." << endl;
+        return false;
+    }
     // considering "\n" still remains afer fin
-    fin.ignore();
+    fin.ignore(numeric_limits<streamsize>::max(), '\n');
     //in case there are some information stagnant in state.team
     if (state.team != nullptr) {
         delete[] state.team;
@@ -136,13 +140,19 @@ bool loadGame(GameState &state, int save) {
     if (state.teamSize > 0) {
         state.team = new Character[state.teamSize];
         for (int i = 0; i < state.teamSize; ++i) {
-            getline(fin, state.team[i].name);
-            fin >> state.team[i].alive;
-            fin >> state.team[i].hunger;
-            fin >> state.team[i].thirst;
-            fin >> state.team[i].health;
+            if (!getline(fin, state.team[i].name)
+                || !(fin >> state.team[i].alive
+                     >> state.team[i].hunger
+                     >> state.team[i].thirst
+                     >> state.team[i].health)) {
+                delete[] state.team;
+                state.team = nullptr;
+                state.teamSize = 0;
+                cerr << "Error: Save " << save << " is corrupted." << endl;
+                return false;
+            }
             // clean "\n" at the end of the line
-            fin.ignore();
+            fin.ignore(numeric_limits<streamsize>::max(), '\n');
         }
     } else {
         state.team = nullptr;
