@@ -16,10 +16,14 @@ static const char* getDifficultyName(int difficulty) {
     return "Normal";
 }
 
-static void waitForContinue() {
+void waitForContinue() {
     cout << "\nPress Enter to continue...";
     cin.ignore(numeric_limits<streamsize>::max(), '\n');
     cin.get();
+}
+
+void clearScreen() {
+    cout << "\033[2J\033[H" << flush;
 }
 
 static void printOpeningBackground() {
@@ -32,6 +36,24 @@ static void printOpeningBackground() {
     cout << "You do not know whether the outside world is poisoned, occupied, or simply no longer human." << endl;
     cout << "What you do know is simple: keep the door sealed, stretch every supply, and survive one more day." << endl;
     cout << "================================" << endl;
+}
+
+void printGameTitle() {
+    cout << R"(
+█████ █   █ █████ █     █████ █████ ████
+█     █   █ █     █       █   █     █   █
+█████ █████ ████  █       █   ████  ████
+    █ █   █ █     █       █   █     █  █
+█████ █   █ █████ █████   █   █████ █   █
+
+█████ █████ █████ █████ █   █ ████  █████
+█     █     █     █   █ ██  █ █   █ █
+█████ ████  █     █   █ █ █ █ █   █ █████
+    █ █     █     █   █ █  ██ █   █     █
+█████ █████ █████ █████ █   █ ████  █████
+)";
+    //cout << "\n                    SHELTER SECONDS\n";
+    //cout << "==============================================================\n";
 }
 
 static void printFinalSummary(const GameState& state) {
@@ -286,6 +308,8 @@ void runGame() {
     // build the main menu and overall control flow
 
     bool running = true; // main loop control variable
+    clearScreen();
+    printGameTitle();
     // Main menu loop
     while (running) {
         // ==== Main Menu ====
