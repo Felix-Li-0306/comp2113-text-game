@@ -3,7 +3,7 @@
 
 #include "game.h"
 
-// ========== Core Character System Functions ==========
+// Core Character System Functions
 
 /*
   Consumes daily resources (food and water)
@@ -19,7 +19,7 @@ void consumeDailyResources(GameState& state);
  */
 void updateTeamStatusOneDay(GameState& state);
 
-// ========== Health and Status Functions ==========
+// Health and Status Functions
 
 /*
   Uses medicine to heal a specified character
@@ -34,7 +34,7 @@ bool useMedicine(GameState& state, int characterIndex);
  */
 void playerChooseMedicine(GameState& state);
 
-// ========== Utility Functions ==========
+// Utility Functions
 
 /*
   Checks if there's at least one alive character in the team
