@@ -150,18 +150,17 @@ void initNewGame(GameState& state) {
 
 void printDailyStatus(const GameState& state) {
     // Wang Yujin:
-    // This function prints the current game status for the player.
-    // It only displays information and DOES NOT modify the GameState.
-    // The parameter is passed as const reference to avoid copying
-    // and to ensure the function cannot accidentally change the data.
+    // This function prints the current game status for the player
+    // It only displays information and does not modify the GameState
+    // The parameter is passed as const reference to avoid copying and to ensure the function cannot accidentally change the data
 
     cout << "\n========================================\n";
     cout << "Day " << state.day << " Status\n";   // show current in-game day
     cout << "Difficulty: " << getDifficultyName(state.difficulty) << "\n";
     cout << "========================================\n";
 
-    // ----- Inventory Section -----
-    // Display the current amount of resources in the shelter.
+    // Inventory Section
+    // Display the current amount of resources in the shelter
     cout << "Resources:\n";
     cout << "Food: " << state.inventory.food << "\n";
     cout << "Water: " << state.inventory.water << "\n";
@@ -171,9 +170,9 @@ void printDailyStatus(const GameState& state) {
 
     cout << "\nTeam Status:\n";
 
-    // ----- Character Status Section -----
-    // Iterate through the team array and print the status of each character.
-    // teamSize tells us how many characters currently exist in the team.
+    // Character Status Section
+    // Iterate through the team array and print the status of each character
+    // teamSize tells us how many characters currently exist in the team
     for (int i = 0; i < state.teamSize; ++i) {
 
         // Use a reference for readability
@@ -190,8 +189,7 @@ void printDailyStatus(const GameState& state) {
         cout << "Hunger: " << c.hunger << "\n";
         cout << "Thirst: " << c.thirst << "\n";
     }
-
-    // Footer line for better readability in terminal output
+	
     cout << "========================================\n";
 }
 
@@ -202,15 +200,15 @@ void runOneDay(GameState& state) {
         return;
     }
 
-    // ========== Daily Resource Consumption ==========
+    // Daily Resource Consumption
     // Consume daily resources (food and water)
     consumeDailyResources(state);
 
-    // ========== Daily Status Update ==========
+    // Daily Status Update
     // Update team status for the day (hunger, thirst, health)
     updateTeamStatusOneDay(state);
 
-    // ========== Medicine System ==========
+    // Medicine System
     cout << "\n--------- Medicine System ---------\n";
 
     bool medicineSystemActive = true;
@@ -312,7 +310,7 @@ void runGame() {
     printGameTitle();
     // Main menu loop
     while (running) {
-        // ==== Main Menu ====
+        // Main Menu
         cout << "\n========== Shelter Seconds ==========\n";
         cout << "1. New Game\n";
         //Zhao Yiwei: add an extra option in order to realize the function of saves
