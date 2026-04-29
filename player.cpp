@@ -177,7 +177,7 @@ void updateTeamStatusOneDay(GameState& state) {
     }
 }
 
-// ========== Medicine System ==========
+// Medicine System
 
 /*
  * Interactive function for player to choose medicine usage
@@ -277,7 +277,7 @@ bool useMedicine(GameState& state, int characterIndex) {
     return true;
 }
 
-// ========== Other Functions ==========
+// Other Functions
 
 // Checks if there's at least one alive character in the team
 bool isAnyoneAlive(const GameState& state) {
