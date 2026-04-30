@@ -58,6 +58,7 @@ Once inside the shelter, the game progresses day by day. You must carefully moni
 *   **Game Over:** If the health of all three characters reaches 0, your survival journey ends in failure. 
 *   **Hidden Endings:** Keep an eye out for strange technological anomalies while exploring or waiting in the shelter, as they may trigger unique, game-ending events.
 
+
 ## Technical Implementation Overview
 This project is a command-line-based post-apocalyptic survival text game. The implementation centers around the following 5 required coding elements:
 
@@ -123,6 +124,94 @@ The project adopts a modular multi-file design, dividing different functionaliti
 - **`main.cpp`**: Program entry point, responsible for menu and top-level control
 Each module exposes interfaces through header files, with implementation logic in source files. The `Makefile` unified compilation and linking. This structure improves code readability and maintainability, aligning with course requirements for multi-file programming.
 > **Non-Standard Libraries**: The project primarily uses C/C++ standard libraries (`<iostream>`, `<vector>`, `<string>`, `<fstream>`, etc.), without dependency on external third-party libraries, ensuring direct compilation and execution in the course environment.
+
+
+## Main Files and Functional Descriptions
+> The following describes the responsibility of each file.
+
+### `main.cpp`
+- Program entry point
+- Initialize ramdom event
+- Run `runGme()`
+
+### `config.h` / `config.cpp`
+- Defines difficulty-related configuration structures and interfaces, such as:
+   - Enumeration type representing difficulty (Easy / Normal / Hard)
+   - `struct` for storing a set of difficulty parameters: initial resource quantities, daily consumption rates, target survival days, event trigger probabilities, exploration success rates/resource multipliers, etc.
+- Provides unified function to:
+   - Return corresponding difficulty parameters based on player selection, used by `game.cpp` during initialization and daily loops
+- Centralized parameter management facilitates numerical tuning and difficulty balancing.
+
+### `player.h` / `player.cpp`
+- Defines data structures and operations related to players/companions:
+   - Field examples:
+       - Name, health/life value
+       - Hunger value, thirst value
+       - Illness status, death status flags, etc.
+      - Function examples:
+         - Daily state updates (effects of eating, drinking, hunger/thirst deterioration)
+         - Value changes when receiving event damage or exploration injuries
+- Provides unified character operation interfaces for `game.cpp`, `event.cpp`, `exploration.cpp`, and other modules.
+
+### `game.h` / `game.cpp`
+- Core control module of the game:
+   - **Initialization process**:
+      - Creates initial game state and player list based on difficulty settings in `config`
+      - Calls `scavenging` module to enter the timed scavenging phase at game start (if applicable)
+   - **Main game loop**:
+      1. Advance day counter
+      2. Perform basic resource consumption (consume food, water, etc. based on player count and difficulty)
+      3. Update all player states
+      4. Call `event` module to handle random events
+      5. Call `exploration` module to handle player-chosen exploration actions for the day
+      6. Check game end conditions (reached target days, all players dead, resources depleted, etc.), output corresponding results
+- Responsible for passing `config`, player lists, and resource states between different modules, integrating the game into a complete flow.
+
+### `event.h` / `event.cpp`
+- Implements logic for various random events:
+   - Contains definitions and handler functions for different event types (resource loss, disease, external risks, etc.)
+   - Adjusts event trigger probability and damage/reward magnitude based on current difficulty and game situation
+- Provides external interface functions for `game.cpp` to call:
+   - Receives current game state and player list, makes corresponding modifications
+- Extensively uses random numbers internally, demonstrating the course requirement for the "Random Events" element.
+
+### `exploration.h` / `exploration.cpp`
+- Implements daily exploration logic (non-opening timed scavenging):
+   - Players choose whether to explore outside during the daily loop
+   - Based on location type/difficulty configuration, calculates:
+      - Whether exploration succeeds
+      - The type and quantity of resources obtained
+      - Whether hazards occur (injury, resource loss, etc.)
+- Cooperates with the `player` module:
+   - Selects characters participating in exploration
+   - Updates their health/status and shelter resources based on exploration results
+  
+### `scavenging.h` / `scavenging.cpp`
+- Implements the **timed scavenging phase** at game start (Timed Scavenging):
+   - Players move and search across multiple locations within limited time units:
+      - Examples: "Your House", "Supermarket", "Pharmacy", "Hardware Store", "Fire Station", etc.
+      - Each action consumes a certain amount of time:
+         - Actions include "move to location" and "execute scavenging at current location"
+      - Uses random numbers to determine scavenging results at each location:
+         - Quantities of food, water, medicine, and tools obtained
+         - Whether negative outcomes occur (injury, empty-handed return, etc.)
+- Accumulates scavenged resources into the game's initial shelter state, providing base supplies for the subsequent daily survival loop.
+
+### `save.h` / `save.cpp`
+- Handles game save and load functionality:
+   - **`saveGame(...)`**:
+      - Writes current difficulty configuration, day number, resources, and all player states to file
+   - **`loadGame(...)`**:
+      - Reads data from file, reconstructs game state and player list
+- Through file persistence, enables game progress saving and recovery, facilitating testing and repeated player experience.
+
+### `Makefile`
+- Defines project compilation and linking rules:
+   - Specifies all `.cpp` source files and dependent header files
+   - Provides common commands:
+      - `make`: Compiles and generates executable
+      - `make clean`: Deletes intermediate and executable files
+- Ensures the project can be built with a single command in the standard course environment.
   
 ## 🌟 Extra Special Features: Hidden Endings!
 
