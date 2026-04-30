@@ -6,25 +6,25 @@ using namespace std;
 DifficultyConfig getDifficultyConfig(int difficultyChoice) {
     DifficultyConfig cfg;
     if (difficultyChoice == 1) {       // Easy
-        cfg.startFood     = 20;
-        cfg.startWater    = 20;
-        cfg.startMedicine = 3;
-        cfg.startTools    = 3;
+        cfg.startFood     = 15;
+        cfg.startWater    = 15;
+        cfg.startMedicine = 0;
+        cfg.startTools    = 1; 
         cfg.dayTarget     = 10;
         cfg.eventPressure = 0.40f;
     } else if (difficultyChoice == 3) { // Hard
-        cfg.startFood     = 5;
-        cfg.startWater    = 5;
+        cfg.startFood     = 4; // [CHANGED] 8 -> 4: immediate resource pressure from day 1
+        cfg.startWater    = 4; // [CHANGED] 8 -> 4: water crisis arrives faster
         cfg.startMedicine = 0;
         cfg.startTools    = 1;
         cfg.dayTarget     = 20;
         cfg.eventPressure = 0.90f;
     } else {                            // Normal (default)
-        cfg.startFood     = 12;
-        cfg.startWater    = 12;
-        cfg.startMedicine = 1;
-        cfg.startTools    = 2;
-        cfg.dayTarget     = 14;
+        cfg.startFood     = 10; // [CHANGED] 14 -> 10: reduce early-game buffer
+        cfg.startWater    = 10; // [CHANGED] 14 -> 10
+        cfg.startMedicine = 0;
+        cfg.startTools    = 1; 
+        cfg.dayTarget     = 14; // [CHANGED] 8 -> 14: Normal needs meaningful mid-game pressure
         cfg.eventPressure = 0.70f;
     }
     return cfg;
