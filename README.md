@@ -58,6 +58,71 @@ Once inside the shelter, the game progresses day by day. You must carefully moni
 *   **Game Over:** If the health of all three characters reaches 0, your survival journey ends in failure. 
 *   **Hidden Endings:** Keep an eye out for strange technological anomalies while exploring or waiting in the shelter, as they may trigger unique, game-ending events.
 
+## Technical Implementation Overview
+This project is a command-line-based post-apocalyptic survival text game. The implementation centers around the following 5 required coding elements:
+
+### 1. Random Events (Random Events)
+Uses C/C++ random number interfaces to generate non-deterministic behavior:
+- **Multiple random events implemented in `event.cpp` / `event.h`**, such as resource loss, character illness, exploration hazards, etc.
+- **In the main game loop** (`game.cpp` contains functions like `runGame()`), random numbers are used to determine:
+   - Whether an event is triggered on a given day;
+   - Which type of event is triggered;
+   - The outcome of the event (success/failure, damage/reward magnitude, etc.).
+- **In exploration and timed scavenging phases** (`scavenging.cpp`), random numbers similarly decide:
+  -  Whether a search is successful;
+  - The resource quantity ranges obtained from different locations (house / supermarket / pharmacy / hardware store / fire station);
+  - Whether hazards are encountered, injuries sustained, or new companions rescued.
+Through these random mechanisms, each playthrough exhibits variability and replayability.
+
+### 2. Data Structures (Data Structures)
+Utilizes custom structures/classes and standard library containers to organize game state:
+- **`player.h` / `player.cpp`**: Defines data structures and operations related to players/companions, including:
+   - Name
+   - Health/life status
+   - Hunger and thirst levels
+   - Illness and death status flags
+   - Methods for daily state updates, receiving damage, and status changes
+- **`game.h` / `game.cpp`**: Typically contains the overall game state structure, such as:
+   - Current day and target survival days
+   - Difficulty setting and configuration
+   - Shelter resources (food, water, medicine, tools)
+- **`std::vector` and other STL containers** manage multiple players/companions:
+   - Support dynamic addition/removal of players during runtime (death, event-based joining, etc.)
+   - Enable iteration over all players for unified daily state updates and event processing
+- **Appropriate data structures** in `event.cpp`, `exploration.cpp`, and `scavenging.cpp` for managing event tables, location information, resource mappings, etc., ensuring clear logic and extensibility.
+
+### 3. Dynamic Memory Management (Dynamic Memory Management)
+The project demonstrates dynamic memory management through:
+- **During initialization, new games, and loading saves** in `game.cpp` / `save.cpp`:
+   - Player objects and resource states are created based on save data or difficulty configuration
+   - Appropriate number of instances correspond to actual game needs
+- **Unified initialization and cleanup flows** prevent memory leaks and maintain consistency and maintainability of game state throughout the entire runtime.
+
+### 4. File Input/Output (File I/O)
+File reading and writing are implemented in `save.h` / `save.cpp`:
+- Uses `<fstream>` library's `std::ofstream` and `std::ifstream` for text file operations
+- **Save file contents include**:
+   - Current day number and difficulty information (derived from `config` structures)
+   - Quantities of various resources (food, water, medicine, tools)
+   - States of all players (name, health value, hunger, thirst, illness/death flags, etc.)
+- **During load operations**:
+   - Game state is restored from files in fixed format
+   - Player lists and resource values are reconstructed
+   - The game can continue from the interruption point
+- **Additional configuration/text resources** can also be loaded from files, allowing numerical and text adjustments without modifying source code.
+
+### 5. Multi-file Programming (Multi-file Programming)
+The project adopts a modular multi-file design, dividing different functionalities into independent `.h` / `.cpp` files:
+- **`config.*`**: Difficulty and parameter configuration
+- **`event.*`**: Random event system
+- **`exploration.*`**: Daily exploration logic
+- **`scavenging.*`**: Timed scavenging phase at game start
+- **`game.*`**: Main game flow and state management
+- **`player.*`**: Player/companion data structures and related operations
+- **`save.*`**: Save and load functionality
+- **`main.cpp`**: Program entry point, responsible for menu and top-level control
+Each module exposes interfaces through header files, with implementation logic in source files. The `Makefile` unified compilation and linking. This structure improves code readability and maintainability, aligning with course requirements for multi-file programming.
+> **Non-Standard Libraries**: The project primarily uses C/C++ standard libraries (`<iostream>`, `<vector>`, `<string>`, `<fstream>`, etc.), without dependency on external third-party libraries, ensuring direct compilation and execution in the course environment.
   
 ## 🌟 Extra Special Features: Hidden Endings!
 
