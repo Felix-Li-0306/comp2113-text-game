@@ -111,10 +111,6 @@ The game is split into independent modules:
 | `save.cpp`         | File I/O: save and load game state                                   |
 | `scavenging.cpp`   | Timed pre‑shelter scavenging phase                                   |
 
-All use only standard C++ libraries (`<iostream>`, `<fstream>`, `<vector>`, `<cstdlib>`, etc.). No external libraries are required.
-
----
-
 **Enjoy surviving. And watch out for the truth behind the code.**
 
 
