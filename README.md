@@ -69,7 +69,7 @@ Based on the difficulty’s **event chance**, an event may happen. The event poo
 | Water Leak       | Lose 2‑4 water                                                        |
 | Tool Break       | Lose 1 tool (if available)                                            |
 | Minor Recovery   | Random alive character gains 10‑20 health                             |
-| Hidden Ending    | See below                                            |
+| Hidden Ending    | Digitalization – see below                                            |
 
 **Tools can mitigate negative events**: For Sickness or Water Leak, using 1 tool halves the loss (and has a 10% chance to fully cancel the event).
 
@@ -81,8 +81,9 @@ Based on the difficulty’s **event chance**, an event may happen. The event poo
   - Normal: 40% positive, 30% neutral, 30% negative
   - Hard: 25% positive, 25% neutral, 50% negative
 - **Positive**: gain food, water, sometimes medicine/tools.  
-- **Neutral**: Hidden endings
+- **Neutral**: nothing.  
 - **Negative**: survivor takes damage (8‑32 health).  
+- **Hidden Ending – Meta‑Awakening**: With 0.2% chance (or if environment variable `META_AWAKENING=1` is set), the character breaks the fourth wall and ends the game.
 
 ### 4. Hidden Endings
 Two special endings can be triggered, both immediately ending the game:
