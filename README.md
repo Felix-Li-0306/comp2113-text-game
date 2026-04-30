@@ -166,7 +166,7 @@ Once inside the shelter, the game progresses day by day. You must carefully moni
 *   **Hidden Endings:** Keep an eye out for strange technological anomalies while exploring or waiting in the shelter, as they may trigger unique, game-ending events.
 
 
-## Technical Implementation Overview
+## Technical Implementation
 This project is a command-line-based post-apocalyptic survival text game. The implementation centers around the following 5 required coding elements:
 
 ### 1. Random Events (Random Events)
@@ -319,6 +319,121 @@ Each module exposes interfaces through header files, with implementation logic i
       - `make`: Compiles and generates executable
       - `make clean`: Deletes intermediate and executable files
 - Ensures the project can be built with a single command in the standard course environment.
+
+
+## Team Contribution
+
+### Li Zhuofei - Main Flow & Integration Lead
+**Core Responsibilities:**  
+Game main loop, main menu, flow orchestration, difficulty system, scavenging stage, project integration, and quality assurance  
+**Key Tasks:**  
+- Implemented `main.cpp` and main menu (New Game / Load Game / Quit)
+- Implemented `runGame()` main loop with fixed flow sequence: `Choose Difficulty → Scavenging → Daily Loop → Ending`
+- Fixed daily loop order: `Print Status → Resource Consumption/Character Update → Events → Exploration → Settlement`
+- Implemented `runInitialScavenging()` scavenging stage with time budget mechanism
+- Bound difficulty settings to `dayTarget` and `scavengeTimeLeft` in `config.cpp`
+- Implemented `printFinalSummary()` for ending output (Victory/Failure)
+- Unified module interface calls to prevent duplication or omission
+- Maintained Makefile with all new module compilations
+- Performed daily `make clean && make` regression checks
+- Coordinated branch merge order and conflict resolution
+- Organized unified integration testing and full-pipeline validation
+- Verified: successful compilation, all three difficulties playable start-to-end, core functionality crash-free
+- Wrote final regression report
+- Edited README for final format and assembly
+
+**Main Files:**  
+main.cpp, game.h, game.cpp, config.h, config.cpp, Makefile  
+**Deliverables:**  
+Complete playable main flow, stable daily loop, functional scavenging stage, clear ending output, publishable final version, detailed regression report  
+
+### Gu Xiangyi - Character System & Parameter Balance Lead
+**Core Responsibilities:**   
+Character state management, daily resource consumption, difficulty parameter balancing, Medicine system  
+**Key Tasks:**  
+- Implemented `initNewGame()` to initialize GameState and character array
+- Implemented `consumeDailyResources()` for daily consumption calculation (based on alive characters)
+- Implemented `updateTeamStatusOneDay()` for character daily state updates (hunger, thirst, health changes)
+- Implemented `isAnyoneAlive()` for alive status checking
+- Implemented death logic: when `health ≤ 0`, set `alive = false` and `health = 0`
+- Implemented Medicine system: consume 1 medicine to restore 25 health with cap protection
+- Adjusted Normal/Hard difficulty parameters for meaningful difficulty progression
+- Enhanced Tools functionality: consuming tools increases positive event/exploration probability
+- Wrote README section on "Technical Implementation & File Structure & Team Contribution"
+
+**Main Files:**  
+player.h, player.cpp, config.cpp  
+**Deliverables:**  
+Independent character system, complete daily update logic, balanced difficulty parameters, polished Medicine and Tools mechanics  
+
+### Wang Yujin - Random Events & Demonstration Lead
+**Core Responsibilities:**  
+Random event system, event pool management, Sickness logic fix, demonstration video  
+**Key Tasks:**  
+- Defined Event structure and event pool
+- Implemented `triggerRandomEvent()` for daily random event triggering
+- Implemented 6+ events: findFood, findWater, sickness, raiderAttack, toolBreak, minorRecovery
+- Fixed sickness bug: targets random alive character (not fixed `team[0]`), properly refreshes alive status
+- Added `getRandomAliveCharacterIndex()` helper function
+- Removed duplicate `srand()` initialization
+- Made event trigger probability read from difficulty parameter `eventChance`
+- Completed project demonstration video script and recording
+- Wrote README section on "How to Play"
+
+**Main Files:**  
+event.h, event.cpp  
+**Deliverables:**  
+Stable event system, fixed Sickness logic, demonstration video, user guide  
+
+### Chen Yilin - Exploration System & Limited Scavenging Lead
+**Core Responsibilities:**  
+Exploration system, limited scavenging stage, exploration input robustness  
+**Key Tasks:**  
+- Implemented `runExplorationDecision()` for exploration entry and character selection
+- Restricted exploration to alive characters only
+- Implemented `applyExplorationResult()` for exploration result generation and application
+  - Three outcome types: positive (bring back resources), neutral (return empty-handed), negative (get injured)
+  - Probabilities read from difficulty parameters, not hardcoded
+- Added comprehensive input validation and error handling (reprompt or cancel on invalid input)
+- Implemented exploreCooldown mechanism
+- Fully implemented opening limited scavenging stage
+  - Players choose resources or rescue people with limited action points across multiple locations
+  - Resources and character states carry into survival loop
+- Wrote README section on "Project Description & Features"
+
+**Main Files:**  
+exploration.h, exploration.cpp, scavenging.h, scavenging.cpp  
+**Deliverables:**  
+Complete exploration system, functional limited scavenging, seamless integration with daily loop  
+
+### Zhao Yiwei - Save/Load System & Multiple Endings Lead
+**Core Responsibilities:**  
+File I/O system, Game Over judgment, multiple endings system  
+**Key Tasks:**  
+- Created save.h and save.cpp with `saveGame()` and `loadGame()` implementations
+  - Saves/restores: day, dayTarget, difficulty, scavengeTimeLeft, exploreCooldown, inventory, teamSize, character states
+  - Proper dynamic memory deallocation and reallocation
+- Enhanced `checkGameOver()` judgment logic
+  - `!isAnyoneAlive(state)` → failure ending
+  - `state.day > state.dayTarget` → victory ending
+  - Extended to: failure/normal/good/secret endings
+- Designed multiple ending conditions and text (condition-triggered, not branching narrative)
+- Wrote README section on "Additional Features"
+
+**Main Files:**  
+save.h, save.cpp, game.cpp (checkGameOver)  
+**Deliverables:**  
+Complete Save/Load functionality, rich multiple endings system  
+
+## README Structure Assignment
+| Section | Lead |
+|---------|------|
+| Project Description & Core Game Features | Chen Yilin |
+| Technical Implementation & Main Files and Functional Descriptions & Team Contribution | Gu Xiangyi |
+| How to Play | Wang Yujin |
+| Extra Special Features | Zhao Yiwei |
+| Assembly & Format | Li Zhuofei |
+
   
 ## 🌟 Extra Special Features: Hidden Endings!
 
