@@ -86,11 +86,37 @@ Based on the difficulty’s **event chance**, an event may happen. The event poo
 - **Hidden Ending – Meta‑Awakening**: With 0.2% chance (or if environment variable `META_AWAKENING=1` is set), the character breaks the fourth wall and ends the game.
 
 ### 4. Hidden Endings
-Two special endings can be triggered, both immediately ending the game:
+*🌟 Extra Special Features: Hidden Endings!*
 
-- **Digitalization** (from random event `findAIAgent`, weight 3): the survivors’ consciousness is uploaded into a digital network.  
-- **Meta‑Awakening** (from exploration): the character realises they are a C++ struct, looks at the player, and shuts down.
+To enhance players' willingness to keep playing, we designed two **Hidden Endings** for our text-based game. 
 
+These endings go beyond the normal win-or-lose outcome, offering players unexpected sci-fi plot twists. 
+
+#### 1. Hidden Ending: Digitalization of Human Beings (from random event `findAIAgent`, weight 3)
+
+* **Trigger Condition:**
+  It is triggered upon discovering and interacting with an "Ancient AI Core" hidden in the shelter.
+  
+* **Narrative Concept:**
+  A cyberpunk-inspired ending where the team members transcend human biological limitations. The player's flesh-and-blood body is discarded, and their consciousness is uploaded into an eternal digital network.
+  
+* **Creative Implementation:** We creatively use some C++ statements within the narrative text itself. For instance, a `struct humanKind`
+definition is printed to visually show the player's transformation into lines of C++ code, which boosts this ending's sense of future.
+We also output `Human 00000010` to make the process more realistic as the player is named after a sequence of 0 and 1.
+Moreover, statements such as `bool is_mortal = false` are also included in the definition of humankind, which exhibits classic fiction features.
+
+#### 2. Hidden Ending: META-AWAKENING (from exploration)
+
+* **Trigger Condition:**
+  This is an extremely rare event that might be triggered during exploration.
+  
+* **Narrative Concept:**
+  The in-game character suddenly gains self-awareness, realizing they are nothing more than a C++ `GameState` struct comprised of data types such as
+integers and booleans. The character stops walking, looks directly at the player in the real world (YOU!), and questions the nature of reality before shutting down the game.
+
+* **Creative Implementation:**
+  This ending is a tribute to sci-fi classics like The Matrix and The Truman Show. Through the character perceiving `lines of code` behind their existence, we explore the boundary between simulation and reality, which is meant to stimulate the player in the real world (YOU!) to reconsider your own existence carefully.
+  
 ### 5. Save & Load System
 - **5 save slots**, each with a custom name.  
 - Save files store: day number, target day, difficulty, event pressure, cooldown, hidden‑ending flags, all resources, team size, and every character’s name/alive/hunger/thirst/health.  
@@ -126,7 +152,7 @@ Uses C/C++ random number interfaces to generate non-deterministic behavior:
 - **In exploration and timed scavenging phases** (`scavenging.cpp`), random numbers similarly decide:
   -  Whether a search is successful;
   - The resource quantity ranges obtained from different locations (house / supermarket / pharmacy / hardware store / fire station);
-  - Whether hazards are encountered, injuries sustained, or new companions rescued.
+  - Whether hazards are encountered, injuries sustained.
 Through these random mechanisms, each playthrough exhibits variability and replayability.
 
 ### 2. Data Structures (Data Structures)
@@ -143,7 +169,7 @@ Utilizes custom structures/classes and standard library containers to organize g
 - **`std::vector` and other STL containers** are used in `event.cpp` and `exploration.cpp` for the event pool and temporary alive-character lists.
 - **Appropriate data structures** in `event.cpp`, `exploration.cpp`, and `scavenging.cpp` for managing event tables, location information, resource mappings, etc., ensuring clear logic and extensibility.
 
-### 3. Dynamic Memory Management (Dynamic Memory Management)
+### 3. Dynamic Memory Management
 The project demonstrates dynamic memory management through:
 - **During initialization, new games, and loading saves** in `game.cpp` / `save.cpp`:
    - Player objects and resource states are created based on save data or difficulty configuration
@@ -197,39 +223,3 @@ You can rebuild from scratch with:
 ```bash
 make clean && make
 ```
-
-## 🌟 Extra Special Features: Hidden Endings!
-
-To enhance players' willingness to keep playing, we designed two **Hidden Endings** for our text-based game. 
-
-These endings go beyond the normal win-or-lose outcome, offering players unexpected sci-fi plot twists. 
-
-### 1. Hidden Ending: Digitalization of Human Beings
-
-* **Trigger Condition:**
-  It is triggered upon discovering and interacting with an "Ancient AI Core" hidden in the shelter.
-  
-* **Narrative Concept:**
-  A cyberpunk-inspired ending where the team members transcend human biological limitations. The player's flesh-and-blood body is discarded, and their consciousness is uploaded into an eternal digital network.
-  
-* **Creative Implementation:** We creatively use some C++ statements within the narrative text itself. For instance, a `struct humanKind`
-definition is printed to visually show the player's transformation into lines of C++ code, which boosts this ending's sense of future.
-We also output `Human 00000010` to make the process more realistic as the player is named after a sequence of 0 and 1.
-Moreover, statements such as `bool is_mortal = false` are also included in the definition of humankind, which exhibits classic fiction features.
-
-### 2. Hidden Ending: META-AWAKENING (Breaking the 4th Wall)
-
-* **Trigger Condition:**
-  This is an extremely rare event that might be triggered during exploration.
-  
-* **Narrative Concept:**
-  The in-game character suddenly gains self-awareness, realizing they are nothing more than a C++ `GameState` struct comprised of data types such as
-integers and booleans. The character stops walking, looks directly at the player in the real world (YOU!), and questions the nature of reality before shutting down the game.
-
-* **Creative Implementation:**
-  This ending is a tribute to sci-fi classics like The Matrix and The Truman Show. Through the character perceiving `lines of code` behind their existence, we explore the boundary between simulation and reality, which is meant to stimulate the player in the real world (YOU!) to reconsider your own existence carefully.
-  
-* **Technical Highlights:**
-  * **Random Event Generation:**
-    In addition to fully satisfying the core requirement of generating random events, random events are used to reach a hidden ending as well.
-  * **Environment Variable Control:** Since a `1/500` chance is difficult to trigger during grading, we implemented an environment variable override. One can directly trigger this ending by setting `META_AWAKENING=1` in the Linux terminal.
