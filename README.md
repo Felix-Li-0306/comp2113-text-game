@@ -7,6 +7,117 @@
 - Chen Yilin(lisasa10): 3036482929
 - Zhao Yiwei(Meditator Wayne): 3036483090
 
+## Project Description
+
+**Shelter Seconds** is a text-based post-apocalyptic survival game that runs entirely in the Linux terminal. You take control of three survivors — **You, Emma, and Noah** — after a mysterious catastrophe. Your mission: scavenge for supplies, manage hunger and thirst, face random events, send out explorers, and keep at least one person alive until the rescue arrives.
+
+## Core Game Features
+
+### 1. Choose Your Difficulty
+At the beginning of a new game, you must pick a difficulty. It changes almost everything:
+
+| Feature                | Easy        | Normal      | Hard        |
+|------------------------|-------------|-------------|-------------|
+| Starting food & water  | 20 each     | 12 each     | 5 each      |
+| Starting medicine      | 3           | 1           | 0           |
+| Starting tools         | 3           | 2           | 1           |
+| Days to survive        | 10 days     | 14 days     | 20 days     |
+| Event chance per day   | 40%         | 70%         | 90%         |
+| Scavenging time budget | 8 actions   | 6 actions   | 5 actions   |
+| Daily hunger/thirst increase | +14     | +15         | +18         |
+
+Hard mode also makes each survivor consume **1 extra food and 1 extra water** per day, and exploration is more dangerous.
+
+### 2. Phase 1 – Timed Scavenging (Before Entering the Shelter)
+You have a short window to dash outside and grab extra supplies.
+- You start at **Your House** and can visit 5 locations: Supermarket, Pharmacy, Hardware Store, Fire Station.
+- **Each action (move or scavenge) costs 1 time unit**. Your total time budget depends on difficulty.
+- **Scavenging a location** gives random loot: food, water, medicine, or tools.
+  - Supermarket gives more food/water.
+  - Pharmacy gives medicine.
+  - Hardware store gives tools.
+  - Fire station gives water and sometimes a tool.
+- **Hard difficulty** reduces the loot by ~1 unit; **Easy** may give a small bonus.
+- At the end, the shelter’s **base emergency supplies** (from difficulty) are added – you see both numbers.
+
+### 3. Phase 2 – Daily Shelter Survival Loop
+Once inside, each day follows the same fixed order:
+
+#### 3.1 Daily Status Display
+Shows day number, difficulty, resources (food/water/medicine/tools), exploration cooldown, and each survivor’s health, hunger, and thirst.
+
+#### 3.2 Resource Consumption & Status Update
+- **Food & water needed** = number of alive characters (Hard: +1 extra each).
+- If enough resources exist, they are consumed; if not, the shortage is recorded but does not cause immediate death (instead, hunger/thirst will rise faster).
+- **Hunger and thirst** increase by the difficulty‑based amount.
+- If there **was** enough food that day, hunger is reduced by 10 (Easy:12, Hard:7). Same for water and thirst.
+- **Damage**: If hunger or thirst exceeds the threshold (normal 100, Easy 105, Hard 90), the survivor loses health.
+- **Death** occurs when health reaches 0.
+
+#### 3.3 Medicine System
+If you have medicine (>0), you are offered to use it. You select a living character, consume 1 medicine, and restore 25 health (up to maximum 100).
+
+#### 3.4 Random Events
+Based on the difficulty’s **event chance**, an event may happen. The event pool includes:
+
+| Event            | Effect                                                                |
+|------------------|-----------------------------------------------------------------------|
+| Find Food        | Gain 2‑5 food (Easy:3‑6, Hard:1‑3)                                    |
+| Find Water       | Gain 2‑5 water (Easy:3‑6, Hard:1‑3)                                   |
+| Find Medkit      | +1 medicine                                                           |
+| Sickness         | Random alive character loses 15‑25 health                             |
+| Raiders          | Lose 4 food & 3 water; if you have ≥2 tools, you can barricade (70% success) |
+| Water Leak       | Lose 2‑4 water                                                        |
+| Tool Break       | Lose 1 tool (if available)                                            |
+| Minor Recovery   | Random alive character gains 15‑20 health                             |
+| Hidden Ending    | Digitalization – see below                                            |
+
+**Tools can mitigate negative events**: For Sickness or Water Leak, using 1 tool halves the loss (and has a 10% chance to fully cancel the event).
+
+#### 3.5 Exploration (Send a Survivor Outside)
+- **Cooldown**: After exploring, you cannot explore the next day (Easy: 0 cooldown).  
+- You choose one alive survivor to go out.  
+- **Outcome probabilities** depend on difficulty:
+  - Easy: 50% positive, 30% neutral, 20% negative
+  - Normal: 40% positive, 30% neutral, 30% negative
+  - Hard: 25% positive, 25% neutral, 50% negative
+- **Positive**: gain food, water, sometimes medicine/tools.  
+- **Neutral**: nothing.  
+- **Negative**: survivor takes damage (8‑40 health).  
+- **Hidden Ending – Meta‑Awakening**: With 0.2% chance (or if environment variable `META_AWAKENING=1` is set), the character breaks the fourth wall and ends the game.
+
+### 4. Hidden Endings
+Two special endings can be triggered, both immediately ending the game:
+
+- **Digitalization** (from random event `findAIAgent`, weight 3): the survivors’ consciousness is uploaded into a digital network.  
+- **Meta‑Awakening** (from exploration): the character realises they are a C++ struct, looks at the player, and shuts down.
+
+### 5. Save & Load System
+- **5 save slots**, each with a custom name (letters and spaces only).  
+- Save files store: day number, target day, difficulty, event pressure, cooldown, hidden‑ending flags, all resources, team size, and every character’s name/alive/hunger/thirst/health.  
+- Loading is robust: it checks file integrity, frees old memory, and allocates fresh team array.
+
+### 6. Multi‑File Code Organisation
+The game is split into independent modules:
+
+| File               | Responsibility                                                      |
+|--------------------|----------------------------------------------------------------------|
+| `main.cpp`         | Entry point, random seed, initEvents()                              |
+| `game.cpp`         | Main menu, game loop, daily orchestration, final summary            |
+| `player.cpp`       | Character status, food/water consumption, medicine, death handling  |
+| `event.cpp`        | Event pool, random selection, tool mitigation, hidden ending        |
+| `exploration.cpp`  | Exploration logic, cooldown, difficulty‑based outcomes, meta‑awakening |
+| `config.cpp`       | Difficulty parameters (start resources, thresholds, event chance)   |
+| `save.cpp`         | File I/O: save and load game state                                   |
+| `scavenging.cpp`   | Timed pre‑shelter scavenging phase                                   |
+
+All use only standard C++ libraries (`<iostream>`, `<fstream>`, `<vector>`, `<cstdlib>`, etc.). No external libraries are required.
+
+---
+
+**Enjoy surviving. And watch out for the truth behind the code.**
+
+
 ## How to Play: A Survivor's Guide
 
 Welcome to the apocalypse. **Shelter Seconds** is entirely text-based and runs within your terminal window. Your goal is to keep your team (You, Emma, and Noah) alive until the target day is reached. 
