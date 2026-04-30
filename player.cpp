@@ -110,11 +110,10 @@ int getDailyWaterConsumption(const GameState& state) {
  * Uses calculateAliveCount to compute the number of alive characters, avoiding duplicate calculations
  */
 void consumeDailyResources(GameState& state) {
-    int aliveCount = calculateAliveCount(state);
     int foodNeeded = getDailyFoodConsumption(state);
     int waterNeeded = getDailyWaterConsumption(state);
-    state.hadEnoughFoodToday = (state.inventory.food >= aliveCount);
-    state.hadEnoughWaterToday = (state.inventory.water >= aliveCount);
+    state.hadEnoughFoodToday = (state.inventory.food >= foodNeeded);
+    state.hadEnoughWaterToday = (state.inventory.water >= waterNeeded);
     
     // Consume food
     if (state.inventory.food >= foodNeeded) {
@@ -178,7 +177,7 @@ void updateTeamStatusOneDay(GameState& state) {
     }
 }
 
-// ========== Medicine System ==========
+// Medicine System
 
 /*
  * Interactive function for player to choose medicine usage
@@ -278,7 +277,7 @@ bool useMedicine(GameState& state, int characterIndex) {
     return true;
 }
 
-// ========== Other Functions ==========
+// Other Functions
 
 // Checks if there's at least one alive character in the team
 bool isAnyoneAlive(const GameState& state) {

@@ -11,14 +11,14 @@ DifficultyConfig getDifficultyConfig(int difficultyChoice) {
         cfg.startMedicine = 0;
         cfg.startTools    = 1; 
         cfg.dayTarget     = 10;
-        cfg.eventPressure = 0.45f; // [CHANGED] 0.55 -> 0.45: Easy should feel relaxed
+        cfg.eventPressure = 0.40f;
     } else if (difficultyChoice == 3) { // Hard
         cfg.startFood     = 4; // [CHANGED] 8 -> 4: immediate resource pressure from day 1
         cfg.startWater    = 4; // [CHANGED] 8 -> 4: water crisis arrives faster
         cfg.startMedicine = 0;
-        cfg.startTools    = 2; // [CHANGED] 0 -> 2: player needs tools for high-risk-high-reward gameplay
-        cfg.dayTarget     = 20; // [CHANGED] 10 -> 20: Hard must feel like a long haul
-        cfg.eventPressure = 0.85f; // [CHANGED] 0.90 -> 0.85: events are still frequent but not overwhelming
+        cfg.startTools    = 1;
+        cfg.dayTarget     = 20;
+        cfg.eventPressure = 0.90f;
     } else {                            // Normal (default)
         cfg.startFood     = 10; // [CHANGED] 14 -> 10: reduce early-game buffer
         cfg.startWater    = 10; // [CHANGED] 14 -> 10

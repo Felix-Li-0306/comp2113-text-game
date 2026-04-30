@@ -17,7 +17,8 @@ struct Event {
 // Initialize all available events (called once at start)
 void initEvents();
 
-// Trigger one random event per day (called in game loop)
-void triggerRandomEvent(GameState& state);
+// Trigger one random event per day (called in game loop).
+// Returns true when an actual event fired so callers can pause for readability.
+bool triggerRandomEvent(GameState& state);
 
 #endif

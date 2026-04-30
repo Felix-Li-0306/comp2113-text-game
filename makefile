@@ -2,6 +2,7 @@
 CXX = g++
 CXXFLAGS = -pedantic-errors -std=c++11 -Wall -Wextra
 TARGET = shelter_seconds
+TEXT_FILES = *.txt
 
 SRCS = main.cpp game.cpp player.cpp config.cpp event.cpp exploration.cpp save.cpp scavenging.cpp
 OBJ = $(SRCS:.cpp=.o)
@@ -24,6 +25,6 @@ save.o: save.cpp save.h game.h
 scavenging.o: scavenging.cpp scavenging.h game.h
 
 clean:
-	rm -f $(OBJ) $(TARGET)
+	rm -f $(OBJ) $(TARGET) $(TEXT_FILES)
   
 .PHONY: all clean

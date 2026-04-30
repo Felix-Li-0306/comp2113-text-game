@@ -16,10 +16,44 @@ static const char* getDifficultyName(int difficulty) {
     return "Normal";
 }
 
-static void waitForContinue() {
+void waitForContinue() {
     cout << "\nPress Enter to continue...";
     cin.ignore(numeric_limits<streamsize>::max(), '\n');
     cin.get();
+}
+
+void clearScreen() {
+    cout << "\033[2J\033[H" << flush;
+}
+
+static void printOpeningBackground() {
+    cout << "\n========== Background ==========" << endl;
+    cout << "Three nights ago, the horizon lit up with fire and a shockwave rolled across the city." << endl;
+    cout << "Emergency broadcasts fought each other: toxic air, military quarantine, something alive in the smoke." << endl;
+    cout << "You barely had time to pull Emma and Noah into an old family shelter before the streets went silent." << endl;
+    cout << "Now the bunker is your only certainty, and even that certainty feels fragile." << endl;
+    cout << "The radio still spits out broken warnings. Heavy footsteps sometimes echo above the hatch." << endl;
+    cout << "You do not know whether the outside world is poisoned, occupied, or simply no longer human." << endl;
+    cout << "What you do know is simple: keep the door sealed, stretch every supply, and survive one more day." << endl;
+    cout << "================================" << endl;
+}
+
+void printGameTitle() {
+    cout << R"(
+█████ █   █ █████ █     █████ █████ ████
+█     █   █ █     █       █   █     █   █
+█████ █████ ████  █       █   ████  ████
+    █ █   █ █     █       █   █     █  █
+█████ █   █ █████ █████   █   █████ █   █
+
+█████ █████ █████ █████ █   █ ████  █████
+█     █     █     █   █ ██  █ █   █ █
+█████ ████  █     █   █ █ █ █ █   █ █████
+    █ █     █     █   █ █  ██ █   █     █
+█████ █████ █████ █████ █   █ ████  █████
+)";
+    //cout << "\n                    SHELTER SECONDS\n";
+    //cout << "==============================================================\n";
 }
 
 static void printFinalSummary(const GameState& state) {
@@ -31,14 +65,20 @@ static void printFinalSummary(const GameState& state) {
     }
 
     const bool victory = survivors > 0 && state.day > state.targetday;
+    const char* outcome = victory ? "Outcome: Victory\n" : "Outcome: Failure\n";
+    if (state.digitalization) {
+        outcome = "Outcome: Hidden Ending - Digitalization\n";
+    } else if (state.metaAwakening) {
+        outcome = "Outcome: Hidden Ending - Meta-Awakening\n";
+    }
 
     cout << "\n========== Final Summary ==========\n";
-    cout << (victory ? "Outcome: Victory\n" : "Outcome: Failure\n");
+    cout << outcome;
 	//two simple accomplishments
     if (state.inventory.food > 10 || state.inventory.water > 10) {
         cout << "Accomplishment: Survival with abundant necessities! Well done!\n";
     }
-    if (state.teamSize == survivors) {
+    if (state.teamSize > 0 && state.teamSize == survivors) {
         cout << "Accomplishment: Everyone survives! Well done!\n";
     }
     cout << "Days Reached: " << (state.day - 1) << " / " << state.targetday << "\n";
@@ -49,16 +89,6 @@ static void printFinalSummary(const GameState& state) {
     cout << "Tools: " << state.inventory.tools << "\n";
     cout << "===================================\n";
 }
-
-// Stage 1 skeleton requirements:
-// - show a main menu
-// - support New Game and Quit
-// - initialize a basic GameState
-// - print daily status
-// - run one in-game day
-// - check whether the game should stop
-
-
 
 void initNewGame(GameState& state) {
     // Gu Xiangyi:
@@ -85,7 +115,7 @@ void initNewGame(GameState& state) {
     state.inventory.tools = config.startTools;
     // The current resource allocation is tied to the selected difficulty
 
-    // During the Timed Scavenging phase, change to initial 0 resources; and add backpack resources through exploration events.
+    // These baseline supplies represent the shelter's difficulty-based emergency stock.
     
     // Initialize Team：
     state.teamSize = 3;
@@ -96,9 +126,6 @@ void initNewGame(GameState& state) {
         state.gameOver = true;
         return;
     }
-    // Currently writing teamSize=3 as a temporary setting;
-    // During the exploration phase (Timed Scavenging), change it to start with only the player; and add other members through exploration event
-    
     // Character1: You
     state.team[0].name = "You";
     state.team[0].alive = true;
@@ -106,15 +133,15 @@ void initNewGame(GameState& state) {
     state.team[0].thirst = 30;
     state.team[0].health = 100;
     
-    // Character2: Spouse
-    state.team[1].name = "Spouse";
+    // Character2: Emma
+    state.team[1].name = "Emma";
     state.team[1].alive = true;
     state.team[1].hunger = 40;
     state.team[1].thirst = 40;
     state.team[1].health = 90;
     
-    // Character3: Child
-    state.team[2].name = "Child";
+    // Character3: Noah
+    state.team[2].name = "Noah";
     state.team[2].alive = true;
     state.team[2].hunger = 50;
     state.team[2].thirst = 50;
@@ -123,18 +150,17 @@ void initNewGame(GameState& state) {
 
 void printDailyStatus(const GameState& state) {
     // Wang Yujin:
-    // This function prints the current game status for the player.
-    // It only displays information and DOES NOT modify the GameState.
-    // The parameter is passed as const reference to avoid copying
-    // and to ensure the function cannot accidentally change the data.
+    // This function prints the current game status for the player
+    // It only displays information and does not modify the GameState
+    // The parameter is passed as const reference to avoid copying and to ensure the function cannot accidentally change the data
 
     cout << "\n========================================\n";
     cout << "Day " << state.day << " Status\n";   // show current in-game day
     cout << "Difficulty: " << getDifficultyName(state.difficulty) << "\n";
     cout << "========================================\n";
 
-    // ----- Inventory Section -----
-    // Display the current amount of resources in the shelter.
+    // Inventory Section
+    // Display the current amount of resources in the shelter
     cout << "Resources:\n";
     cout << "Food: " << state.inventory.food << "\n";
     cout << "Water: " << state.inventory.water << "\n";
@@ -144,9 +170,9 @@ void printDailyStatus(const GameState& state) {
 
     cout << "\nTeam Status:\n";
 
-    // ----- Character Status Section -----
-    // Iterate through the team array and print the status of each character.
-    // teamSize tells us how many characters currently exist in the team.
+    // Character Status Section
+    // Iterate through the team array and print the status of each character
+    // teamSize tells us how many characters currently exist in the team
     for (int i = 0; i < state.teamSize; ++i) {
 
         // Use a reference for readability
@@ -163,8 +189,7 @@ void printDailyStatus(const GameState& state) {
         cout << "Hunger: " << c.hunger << "\n";
         cout << "Thirst: " << c.thirst << "\n";
     }
-
-    // Footer line for better readability in terminal output
+	
     cout << "========================================\n";
 }
 
@@ -175,15 +200,15 @@ void runOneDay(GameState& state) {
         return;
     }
 
-    // ========== Daily Resource Consumption ==========
+    // Daily Resource Consumption
     // Consume daily resources (food and water)
     consumeDailyResources(state);
 
-    // ========== Daily Status Update ==========
+    // Daily Status Update
     // Update team status for the day (hunger, thirst, health)
     updateTeamStatusOneDay(state);
 
-    // ========== Medicine System ==========
+    // Medicine System
     cout << "\n--------- Medicine System ---------\n";
 
     bool medicineSystemActive = true;
@@ -261,13 +286,10 @@ bool checkGameOver(const GameState& state) {
     if (!isAnyoneAlive(state)) 
         return true;
     // 2. to have a target day
-    // The current campaign target is 15 days and is set by the selected difficulty
+    // The campaign target is set by the selected difficulty.
     if (state.day > state.targetday)
         return true;
-    // 3. If nobody still remains alive in the team, return false 
-    if (state.team == nullptr || state.teamSize <= 0)
-        return false;
-    
+    // 3. All continuing states fall through here.
     return false;
 }
 
@@ -284,9 +306,11 @@ void runGame() {
     // build the main menu and overall control flow
 
     bool running = true; // main loop control variable
+    clearScreen();
+    printGameTitle();
     // Main menu loop
     while (running) {
-        // ==== Main Menu ====
+        // Main Menu
         cout << "\n========== Shelter Seconds ==========\n";
         cout << "1. New Game\n";
         //Zhao Yiwei: add an extra option in order to realize the function of saves
@@ -322,7 +346,9 @@ void runGame() {
                 chooseDifficulty(state);
                 // Initialize a new game
                 initNewGame(state);
-                cout << "\nA new game has started." << endl;
+                cout << "\nThe hatch seals behind you. Survival begins." << endl;
+				printOpeningBackground();
+				waitForContinue();
 				runInitialScavenging(state);
                 ready = true;
             }
@@ -434,26 +460,28 @@ void runGame() {
                     //then go on to run one day
                     runOneDay(state); // progress the game by one day
 
-                    if (state.gameOver || checkGameOver(state)) {
+                    if (state.gameOver) {
                         state.gameOver = true;
                         break;
                     }
 
-                    triggerRandomEvent(state); // reserved hook for the event module
+                    bool eventTriggered = triggerRandomEvent(state);
+                    if (eventTriggered) {
+                        waitForContinue();
+                    }
 
-                    if (state.gameOver || checkGameOver(state)) {
+                    if (state.digitalization || state.metaAwakening || !isAnyoneAlive(state)) {
                         state.gameOver = true;
                         break;
                     }
 
-                    runExplorationDecision(state); // reserved hook for the exploration module
+                    runExplorationDecision(state);
                     waitForContinue();
 
-                state.gameOver = checkGameOver(state); // check if the game should end after the day's events
+                state.gameOver = checkGameOver(state);
                 }
             }
-            // check if the player return to the main menu because the game is over
-            if (!returnMenu) 
+            if (ready && !returnMenu) 
                 printFinalSummary(state);
             cout << "\nReturning to main menu...\n";
 
