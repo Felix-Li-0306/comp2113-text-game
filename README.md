@@ -1,5 +1,7 @@
 # Shelter Seconds
 
+Demo: https://drive.google.com/file/d/1eEQ0hlKQH1g_NqAJ0Q2wi6Lo4T0Smea3/view?usp=sharing
+
 ## Team Members
 - Li Zhuofei (Felix-Li-0306): 3036481468
 - Gu Xiangyi (2529602): 3036481248
