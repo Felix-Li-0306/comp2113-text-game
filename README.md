@@ -63,7 +63,7 @@ Based on the difficulty’s **event chance**, an event may happen. The event poo
 
 | Event            | Effect                                                                |
 |------------------|-----------------------------------------------------------------------|
-| Find Food        | Gain 2‑5 food (Easy:3‑6, Hard:1‑3)                                    |
+| Find Food        | Gain 2‑4 food (Easy:3‑6, Hard:1‑3)                                    |
 | Find Water       | Gain 2‑5 water (Easy:3‑6, Hard:1‑3)                                   |
 | Find Medkit      | +1 medicine                                                           |
 | Sickness         | Random alive character loses 15‑25 health                             |
